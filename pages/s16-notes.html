@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s16 Notes: Predictive modelling: should you trust it</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 16 · Python · Notes</p><h1>Predictive modelling: should you trust it</h1><p class="sub">Train a small decision tree, score it honestly on rows it never saw, compare it with a baseline, and decide whether to trust it.</p><h2>In short</h2>
+<p>A model gives you a number. Your job is to decide whether to believe it. Today the honest answer is no: the model scores 68% and a guess that learned nothing scores 69%.</p>
+<h2>Four questions before any model code</h2>
+<ol><li>What are you predicting?</li><li>What are you predicting from, and why those columns?</li><li>How will you know if it worked?</li><li>What does it get wrong, and does that matter?</li></ol>
+<p>The question today: will a role fill within 30 days? <code>Filled_Fast</code> is 1 when <code>Time_to_Fill_days</code> is 30 or less. In the file, 64% of the 500 roles filled fast.</p>
+<h2>Train and test</h2>
+<p>A tree with no depth limit, scored on the rows it learned from, gets 1.0. It has 215 leaves for 500 rows, so it memorised them.</p>
+<pre><code>X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)</code></pre>
+<p>The training set is the textbook and the test set is the exam. <code>random_state</code> fixes the shuffle, so every run gives the same split.</p>
+<div class="tw"><table><thead><tr><th>max_depth</th><th>Train</th><th>Test</th></tr></thead><tbody><tr><td>1</td><td>62.7%</td><td>69.0%</td></tr><tr><td>3</td><td>67.0%</td><td>68.0%</td></tr><tr><td>5</td><td>72.2%</td><td>58.0%</td></tr><tr><td>10</td><td>91.8%</td><td>56.0%</td></tr><tr><td>None</td><td>100.0%</td><td>57.0%</td></tr></tbody></table></div>
+<p>A deeper tree scores higher on rows it has seen and gets no better on new rows. That is called <b>overfitting</b>.</p>
+<h2>The baseline</h2>
+<p>Always predict the most common class of the training rows, and score that on the <b>test</b> rows. Here it says "Fast" every time and gets 69.0%. The depth-3 tree gets 68.0%, which is 1 point worse than doing nothing.</p>
+<blockquote><p>Never report an accuracy without the baseline next to it.</p></blockquote>
+<h2>The confusion matrix</h2>
+<div class="tw"><table><thead><tr><th></th><th>Predicted slow</th><th>Predicted fast</th></tr></thead><tbody><tr><td>Actually slow</td><td>5 caught</td><td>26 missed</td></tr><tr><td>Actually fast</td><td>6 false alarms</td><td>63 left alone</td></tr></tbody></table></div>
+<ul><li><b>Recall of slow:</b> 5 of the 31 slow roles were found, 16%.</li><li><b>Precision of slow:</b> 5 of the 11 roles it called slow really were, 45%.</li></ul>
+<p>Read the class you care about. If a false alarm is costly, favour precision. If a miss is costly, favour recall.</p>
+<h2>What the importances say</h2>
+<p>The depth-3 tree gives Applications_Received 0.500, CTC_Offered 0.385 and Experience_Required 0.114. On three other splits CTC_Offered comes first, and the tree is below the baseline each time.</p>
+<p>The file was generated: CTC and experience have no effect on fill time at all. The tree still gave CTC 0.385. An importance shows <b>what the tree used</b>, not what causes the outcome.</p>
+<h2>A recommendation you can check</h2>
+<ul><li><b>Recommendation:</b> do not use the model yet.</li><li><b>Evidence:</b> 68.0% against a 69.0% baseline, and it finds 5 of 31 slow roles.</li><li><b>What would change it:</b> more postings, and a column that really drives filling, such as the quality of the job description.</li></ul>
+<h2>Common mistakes</h2>
+<ul><li>Scoring the model on its training rows.</li><li>Scoring the baseline on the training rows (62.7%) instead of the test rows (69.0%).</li><li>Reading accuracy alone.</li><li>Calling an important column a cause.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>A model scores 92% and the baseline scores 94%. Is it useful?</summary><p>Its accuracy is worse than always guessing the common class. Check the class you care about before using it at all.</p></details>
+<details><summary>What is recall of the slow class?</summary><p>Of all roles that really were slow, the share the model caught.</p></details>
+<details><summary>Why run the same tree on several splits?</summary><p>One split can mislead. Both the score and the top column moved.</p></details></article></body></html>

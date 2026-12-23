@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="440" viewBox="0 0 1300 440" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect x="30" y="30" width="520" height="300" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/>
+  <text x="60" y="85" font-size="38" font-weight="700" fill="#1A4072">CampusHire_clean</text>
+  <text x="60" y="140" font-size="30" fill="#1A4072">500 rows, one per student</text>
+  <text x="60" y="195" font-size="30" fill="#1A4072">student_id, degree, sector,</text>
+  <text x="60" y="240" font-size="30" fill="#1A4072">offer_amount, referral,</text>
+  <text x="60" y="285" font-size="30" font-weight="700" fill="#1A4072">company</text>
+  <rect x="750" y="30" width="520" height="300" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/>
+  <text x="780" y="85" font-size="38" font-weight="700" fill="#1A4072">Company_lookup</text>
+  <text x="780" y="140" font-size="30" fill="#1A4072">15 rows, one per company</text>
+  <text x="780" y="195" font-size="30" font-weight="700" fill="#1A4072">company_name,</text>
+  <text x="780" y="240" font-size="30" fill="#1A4072">hq_city, employee_count,</text>
+  <text x="780" y="285" font-size="30" fill="#1A4072">listed</text>
+  <line x1="550" y1="285" x2="750" y2="285" stroke="#1A4072" stroke-width="5"/>
+  <text x="565" y="265" font-size="40" font-weight="700" fill="#C2410C">many</text>
+  <text x="665" y="325" font-size="40" font-weight="700" fill="#C2410C">1</text>
+  <text x="30" y="400" font-size="34" font-weight="700" fill="#1A4072">Many students share one company row. The key is company = company_name.</text>
+</svg>

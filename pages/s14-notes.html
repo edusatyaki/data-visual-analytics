@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s14 Notes: Is this difference real or noise</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 14 · Python · Notes</p><h1>Is this difference real or noise</h1><p class="sub">Decide whether a gap could be chance, choose the right test, and report the result in plain words without overclaiming.</p><h2>In short</h2>
+<p>Restaurants with table booking rate 4.25 on average and the others rate 4.00. Is 0.25 a real difference or luck? A test measures how surprising the gap is. You still judge its size, its cause and the quality of the data.</p>
+<h2>Null hypothesis and p-value</h2>
+<p>The <b>null hypothesis</b> is the boring explanation: booking makes no difference, and the gap is chance. Write it before you test.</p>
+<p>The <b>p-value</b> answers one question: if the null were true, how often would chance alone give a gap at least this big?</p>
+<p>You can see this by shuffling. Mix the booking labels among the 17 restaurants 10,000 times and measure the gap each time. In 39% of shuffles the gap was 0.25 or more. So 0.25 is ordinary.</p>
+<pre><code>stats.ttest_ind(booking_yes, booking_no)     # t = 0.910, p = 0.3772</code></pre>
+<div class="tw"><table><thead><tr><th>Correct reading</th><th>Wrong reading</th></tr></thead><tbody><tr><td>If there were no effect, a gap this big would appear about 38% of the time.</td><td>There is a 38% chance that booking makes no difference.</td></tr></tbody></table></div>
+<p>A high p-value means no evidence of a difference. It does not prove there is none.</p>
+<h2>The rows decide the p-value</h2>
+<div class="tw"><table><thead><tr><th>Restaurants</th><th>n</th><th>Gap</th><th>p</th></tr></thead><tbody><tr><td>All rated</td><td>6 and 11</td><td>0.25</td><td>0.3772</td></tr><tr><td>10 or more ratings</td><td>6 and 8</td><td>0.61</td><td>0.0002</td></tr></tbody></table></div>
+<p>The rule of 10 ratings came from data quality in session 9, before any test. Choosing a filter because it gives a small p-value is not testing.</p>
+<h2>The 0.05 threshold</h2>
+<p>It is a convention. Set it before you see the result. A medical claim may need 0.01, and an early look may accept 0.1. "Almost significant" is not a result.</p>
+<blockquote><p>Significant does not mean large, and it does not mean caused. With 10,000 ratings in each group, a gap of 0.02 stars gives p = 0.0082. No owner cares about 0.02 stars.</p></blockquote>
+<h2>Which test?</h2>
+<div class="tw"><table><thead><tr><th>Data</th><th>Test</th><th>Call</th></tr></thead><tbody><tr><td>Two independent numeric groups, similar spread</td><td>t-test</td><td><code>stats.ttest_ind(a, b)</code></td></tr><tr><td>Spread differs</td><td>Welch</td><td><code>stats.ttest_ind(a, b, equal_var=False)</code></td></tr><tr><td>Outliers or skew</td><td>Mann-Whitney</td><td><code>stats.mannwhitneyu(a, b)</code></td></tr><tr><td>Same subjects measured twice</td><td>paired t-test</td><td><code>stats.ttest_rel(a, b)</code></td></tr><tr><td>Two categorical columns</td><td>chi-square</td><td><code>stats.chi2_contingency(table)</code></td></tr></tbody></table></div>
+<h2>Three checks</h2>
+<ol><li><b>Independence.</b> On 140 orders the booking test gives p = 3.71e-19, but those orders come from 17 restaurants. They are near copies. Count the independent units, not the rows.</li><li><b>Outliers.</b> One 847-minute delivery makes the weekend mean 69.5. Without it the mean is 38.4. Test with and without, and report both.</li><li><b>Spread.</b> If it differs a lot, use Welch.</li></ol>
+<h2>Are weekend deliveries slower?</h2>
+<div class="tw"><table><thead><tr><th>Test</th><th>With the 847</th><th>Without</th></tr></thead><tbody><tr><td>t-test</td><td>0.0690</td><td>0.1000</td></tr><tr><td>Welch</td><td>0.2788</td><td>0.1037</td></tr><tr><td>Mann-Whitney</td><td>0.0527</td><td>0.0912</td></tr></tbody></table></div>
+<p>None is below 0.05. But the same restaurants appear on both sides, so the design calls for a <b>paired</b> test. Comparing each restaurant with itself, 11 of 12 are slower at weekends (41.0 against 33.5 minutes, p = 0.0006). Pick the test from the design, before you look at any p-value. Running five tests and reporting the smallest is cheating.</p>
+<h2>Chi-square</h2>
+<p>Use counts, never percentages, and check that every expected count is 5 or more. Payment mode and discount give p = 0.0016: 81% of credit card orders had a discount and 29% of cash orders did. That is a link and not a cause. A bank offer could explain it. For weekends there are only 3 card orders, so the test cannot answer.</p>
+<h2>A good report</h2>
+<p>State the null, the test and why you chose it, the gap in plain units, the group sizes, what you removed, and what you would need before acting.</p>
+<h2>Common mistakes</h2>
+<ul><li>Reading p as the probability that the null is true.</li><li>Testing orders when the claim is about restaurants.</li><li>Moving the threshold after seeing the result.</li><li>Saying "no difference" when the sample was too small to tell.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>p = 0.03 at a threshold of 0.05. What is still unanswered?</summary><p>How big the gap is, and why it exists.</p></details>
+<details><summary>Why is a test on 140 orders wrong for a claim about restaurants?</summary><p>Orders from one restaurant are not independent. There are 17 units, not 140.</p></details>
+<details><summary>The smallest expected count is 1.2. Can you use chi-square?</summary><p>No. Every expected count should be 5 or more.</p></details></article></body></html>

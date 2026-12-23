@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s22 Notes: Tableau episode 6: without you in the room</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 22 · Tableau · Notes</p><h1>Tableau episode 6: without you in the room</h1><p class="sub">Turn five sheets into a dashboard that works without you, publish it, and tell its story in three captions with numbers.</p><h2>In short</h2>
+<p>Priya wants "something I can use without you in the room". That is the test for a dashboard. A stranger should open it and answer its question in 30 seconds.</p>
+<h2>Contract first</h2>
+<blockquote><p>This dashboard helps <b>who</b> answer <b>what</b>.</p></blockquote>
+<p>Ours: sales managers finding where profit is lost, and why. Write the sentence before opening Tableau, then sketch on paper. If you cannot sketch it in 2 minutes, you do not understand it yet. Each chart answers one question, and every chart must serve the sentence.</p>
+<h2>The five sheets</h2>
+<div class="tw"><table><thead><tr><th>Sheet</th><th>Shows</th></tr></thead><tbody><tr><td>Loss Making Products</td><td>the ten worst products by profit</td></tr><tr><td>Sales by Region</td><td>region, then state</td></tr><tr><td>Profit by Region</td><td>a filled map</td></tr><tr><td>Sales by Segment</td><td>bars with the profit ratio</td></tr><tr><td>Discount Impact</td><td>one dot for each product</td></tr></tbody></table></div>
+<h2>KPIs</h2>
+<p>A KPI sheet is one big number with a clear title. Count carefully: <code>COUNT([Customer ID])</code> gives 9,994 rows, and <code>COUNTD([Customer ID])</code> gives 793 customers.</p>
+<p><b>Top Region Share</b> divides the biggest region by the whole company, 31.58%. If you make only one part FIXED, the number breaks after a click (158.51% after clicking California). Both parts must be fixed to the whole table.</p>
+<h2>A parameter is a control</h2>
+<pre><code>SUM([Profit]) &lt;= [Min Profit Threshold]</code></pre>
+<p>Parameter → calculated field → view. A slider alone changes nothing. It needs a calculated field that uses it, and that field must be in the view, here as a filter kept at True.</p>
+<h2>Layout</h2>
+<ul><li>Fix the size first: 1200 x 800.</li><li>One vertical container holds four rows: header, KPIs, main charts, smaller charts.</li><li>Use tiled objects for about 90% of the page. Float only a logo.</li><li>Hide the sheet titles. Use one palette.</li></ul>
+<h2>Filter actions</h2>
+<p>Dashboard, Actions, Add Action, Filter. Run it on <b>Select</b> and choose "Show all values" when the selection is cleared.</p>
+<p>An action <b>passes a value</b>. Click California and Tableau sends "State equals California" to the target sheets. If one sheet does not follow:</p>
+<ul><li>it may not be in the list of targets</li><li>it may use another data source, or not have that field</li><li>it may contain a FIXED calculation, which runs before the filter</li></ul>
+<p>A legend highlights. A filter card filters.</p>
+<h2>Tell the story</h2>
+<div class="tw"><table><thead><tr><th>Part</th><th>Caption</th></tr></thead><tbody><tr><td>Situation</td><td>Superstore keeps 12.47 cents of every dollar</td></tr><tr><td>Complication</td><td>orders discounted above 30 percent lose 125,007</td></tr><tr><td>Resolution</td><td>ten products lost 29,458, so re-price them</td></tr></tbody></table></div>
+<p>A caption is a claim. "Revenue grows but profit does not keep up" sounds right and is false here: from 2019 to 2022 sales reached 151 and profit 189 on an index of 100.</p>
+<h2>Common mistakes</h2>
+<ul><li>Opening Tableau before writing the contract.</li><li>Showing a parameter with no calculated field behind it.</li><li>Counting rows and calling them customers or orders.</li><li>Writing a caption with no number under it.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>The slider moves and nothing changes. What is missing?</summary><p>A calculated field that uses the parameter, placed in the view.</p></details>
+<details><summary>One KPI does not follow the click. Name a possible cause.</summary><p>It uses FIXED, which ignores the filter, or it is not a target of the action.</p></details>
+<details><summary>What is wrong with a table of 9,994 rows on a dashboard?</summary><p>It answers no question at a glance.</p></details></article></body></html>

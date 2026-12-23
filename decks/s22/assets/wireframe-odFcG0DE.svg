@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="520" viewBox="0 0 1300 520" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect x="20" y="20" width="760" height="480" fill="#FFFFFF" stroke="#1A4072" stroke-width="4"/>
+  <rect x="30" y="30" width="740" height="70" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/>
+  <text x="50" y="76" font-size="30" fill="#1A4072">LOGO | TITLE | FILTERS</text>
+  <rect x="30" y="110" width="176" height="80" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="60" y="160" font-size="30" fill="#1A4072">KPI 1</text>
+  <rect x="216" y="110" width="176" height="80" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="246" y="160" font-size="30" fill="#1A4072">KPI 2</text>
+  <rect x="402" y="110" width="176" height="80" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="432" y="160" font-size="30" fill="#1A4072">KPI 3</text>
+  <rect x="588" y="110" width="182" height="80" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="618" y="160" font-size="30" fill="#1A4072">KPI 4</text>
+  <rect x="30" y="200" width="740" height="170" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="50" y="250" font-size="30" fill="#1A4072">MAIN CHART (top left first)</text>
+  <rect x="30" y="380" width="360" height="110" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="50" y="440" font-size="28" fill="#1A4072">CHART 2</text>
+  <rect x="410" y="380" width="360" height="110" fill="#DCE7F5" stroke="#1A4072" stroke-width="2"/><text x="430" y="440" font-size="28" fill="#1A4072">CHART 3</text>
+  <g font-size="30" fill="#1A4072"><text x="830" y="70" font-weight="700">1 Top strip</text><text x="830" y="106" font-size="25">logo, title, filters</text>
+  <text x="830" y="190" font-weight="700">2 KPI row</text><text x="830" y="226" font-size="25">three or four numbers</text>
+  <text x="830" y="310" font-weight="700">3 F-pattern</text><text x="830" y="346" font-size="25">most important: top left</text>
+  <text x="830" y="430" font-weight="700">4 One question</text><text x="830" y="466" font-size="25">per chart</text></g>
+</svg>

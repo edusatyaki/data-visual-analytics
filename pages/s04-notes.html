@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s04 Notes: Counting with conditions and lookups you can trust</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 4 · Spreadsheets · Notes</p><h1>Counting with conditions and lookups you can trust</h1><p class="sub">Count and average with one or many conditions, check that the parts add up to the whole, and build lookups that survive a moved column.</p><h2>In short</h2>
+<p>The placement cell says 68% of students were placed. You rebuild that number, find a trailing space and some false zeros that change the results, and then build a recruiter lookup that does not break when columns move.</p>
+<p>The file has 500 students. <code>degree</code>, <code>gpa</code>, <code>sector</code> and <code>offer_amount</code> are named ranges, so you type the name instead of the column.</p>
+<h2>IF, AND, OR</h2>
+<div class="tw"><table><thead><tr><th>Formula</th><th>Rule</th></tr></thead><tbody><tr><td><code>=IF(B2&gt;=3,&quot;Shortlist&quot;,&quot;Hold&quot;)</code></td><td>first value when TRUE, second when FALSE</td></tr><tr><td><code>=IF(AND(B2&gt;=3,C2&gt;=1),&quot;Shortlist&quot;,&quot;Hold&quot;)</code></td><td>both tests must be TRUE</td></tr><tr><td><code>=IF(OR(B2&gt;=3.5,C2&gt;=2),&quot;Yes&quot;,&quot;No&quot;)</code></td><td>at least one test must be TRUE</td></tr></tbody></table></div>
+<p>Every test is a full comparison with its own cell. <code>AND(B2&gt;=3, 1)</code> is a common typo.</p>
+<h2>Count the conditions first</h2>
+<p>The number of conditions in your sentence is the number of pairs in your formula.</p>
+<div class="tw"><table><thead><tr><th>Sentence</th><th>Formula</th><th>Result</th></tr></thead><tbody><tr><td>MBA students</td><td><code>=COUNTIF(degree,&quot;MBA&quot;)</code></td><td>100</td></tr><tr><td>GPA of 3.5 or more</td><td><code>=COUNTIF(gpa,&quot;&gt;=3.5&quot;)</code></td><td>104</td></tr><tr><td>IT offers in total</td><td><code>=SUMIF(sector,&quot;IT&quot;,offer_amount)</code></td><td>3,85,50,000</td></tr><tr><td>Mean MBA mock score</td><td><code>=AVERAGEIF(degree,&quot;MBA&quot;,mock_score)</code></td><td>69.14</td></tr><tr><td>BBA students who are placed</td><td><code>=COUNTIFS(degree,&quot;BBA&quot;,placement_status,&quot;Placed&quot;)</code></td><td>62</td></tr></tbody></table></div>
+<p>Argument order is a trap. In <code>SUMIF</code> and <code>AVERAGEIF</code> the column to calculate comes <b>last</b>. In <code>AVERAGEIFS</code> it comes <b>first</b>.</p>
+<h2>Check that the parts make the whole</h2>
+<p>BBA has 92 students, but 62 placed plus 29 not placed is 91. One row holds <code>&quot;Placed &quot;</code> with a trailing space.</p>
+<div class="tw"><table><thead><tr><th></th><th>Raw</th><th>After TRIM</th></tr></thead><tbody><tr><td>BBA placed</td><td>62 (67.4%)</td><td>63 (68.5%)</td></tr><tr><td>All placed</td><td>339 (67.8%)</td><td>340 (68.0%)</td></tr></tbody></table></div>
+<p>To find the row, use <code>=LEN(I2)&lt;&gt;LEN(TRIM(I2))</code> and filter for TRUE. It is STU274, row 275.</p>
+<blockquote><p>COUNTIF ignores letter case but not spaces. The lowercase "placed" was counted all along. Python would treat it as a different value.</p></blockquote>
+<p>So 68% is true, but it hides a range: 64.8% for MCA to 73.0% for MBA. Report both.</p>
+<h2>A zero that is not a zero</h2>
+<p>Six placed students have an offer of 0. That is a missing value typed as a number. Blank cells are skipped by AVERAGEIFS, but zeros are included.</p>
+<pre><code>=AVERAGEIFS(offer_amount, sector, "IT")                       4,81,875
+=AVERAGEIFS(offer_amount, sector, "IT", offer_amount, "&gt;0")   5,14,000</code></pre>
+<p>Filtering to Placed does not help, because all six zeros are on Placed rows.</p>
+<h2>Lookups</h2>
+<div class="tw"><table><thead><tr><th>Tool</th><th>How it finds the answer</th><th>Weak point</th></tr></thead><tbody><tr><td>VLOOKUP</td><td>searches the first column, then counts across</td><td>breaks silently when columns move; searches only to the right</td></tr><tr><td>HLOOKUP</td><td>the same idea by rows</td><td>breaks when rows are sorted</td></tr><tr><td>INDEX + MATCH</td><td>MATCH finds the row, INDEX reads the column you point at</td><td>two functions to write</td></tr><tr><td>XLOOKUP</td><td>does both, with its own "not found" text</td><td>Excel 365 only</td></tr></tbody></table></div>
+<p>When the gpa column was moved, <code>VLOOKUP(..., 6, FALSE)</code> returned 2024, the graduation year, with no error. These survive the move:</p>
+<pre><code>=INDEX(Raw_copy!E:E, MATCH($B$2, Raw_copy!A:A, 0))
+=XLOOKUP($B$2, Raw_copy!A:A, Raw_copy!E:E, "No such student")</code></pre>
+<p>Every lookup returns the <b>first</b> match. Three students share the top mock score of 95, and the formula shows only STU089.</p>
+<h2>Handling errors</h2>
+<div class="tw"><table><thead><tr><th>Wrapper</th><th>Replaces</th><th>Use it for</th></tr></thead><tbody><tr><td>IFNA</td><td>only #N/A</td><td>lookups</td></tr><tr><td>IFERROR</td><td>every error</td><td>only when you know which error to expect</td></tr><tr><td>ISERROR</td><td>nothing; returns TRUE or FALSE</td><td>flagging a cell</td></tr></tbody></table></div>
+<p>A VLOOKUP with column number 30 is broken and gives <code>#REF!</code>. IFERROR hides it behind "Not found", so a bug looks like a missing student.</p>
+<h2>Common mistakes</h2>
+<ul><li>Quoting a rate without checking that the parts add up.</li><li>Leaving out <code>FALSE</code> in VLOOKUP or <code>0</code> in MATCH. Both ask for an exact match.</li><li>Reading a lookup result of 0 as a real offer. A blank cell comes back as 0.</li><li>Writing <code>COUNTIF(gpa,3.5)</code> when you mean <code>&quot;&gt;=3.5&quot;</code>.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>What check showed the BBA count was wrong when there was no error?</summary><p>62 + 29 is 91, not 92.</p></details>
+<details><summary>Why does IT show 4,81,875 on one screen and 5,14,000 on another?</summary><p>Five IT students have an offer of 0 standing for a missing value. One formula averaged the zeros and the other left them out.</p></details>
+<details><summary>When is IFERROR the right wrapper?</summary><p>Only when you know which error to expect and the replacement text is true. For a lookup, use IFNA.</p></details></article></body></html>

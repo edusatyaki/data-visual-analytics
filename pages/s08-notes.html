@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s08 Notes: Python: what is this data telling me</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 8 · Python · Notes</p><h1>Python: what is this data telling me</h1><p class="sub">Load a file with pandas, ask five questions before calculating anything, and pull out the rows that prove each problem.</p><h2>In short</h2>
+<p>Python runs without an error on dirty data, just as Excel did. Before you calculate, ask five questions of every new file. Today you only diagnose. Session 9 does the fixing.</p>
+<p>The file is <code>zomato_orders.csv</code>: 155 orders and 16 columns. One row is one order.</p>
+<h2>The five questions</h2>
+<div class="tw"><table><thead><tr><th>Question</th><th>Command</th></tr></thead><tbody><tr><td>What shape is it?</td><td><code>df.shape</code>, <code>df.info()</code></td></tr><tr><td>What does it look like?</td><td><code>df.head()</code>, <code>df.sample(10, random_state=42)</code></td></tr><tr><td>What is missing?</td><td><code>df.isna().sum()</code></td></tr><tr><td>What are the categories?</td><td><code>df[&quot;City&quot;].value_counts()</code>, <code>.nunique()</code></td></tr><tr><td>What is the numeric range?</td><td><code>df.describe()</code></td></tr></tbody></table></div>
+<p><code>df.shape</code> has no brackets because it is a value: <code>(155, 16)</code>, rows first. <code>df.info()</code> has brackets because it is a command.</p>
+<h2>A dtype is a clue</h2>
+<div class="tw"><table><thead><tr><th>Column</th><th>dtype</th><th>Problem</th></tr></thead><tbody><tr><td>Rating</td><td>str</td><td>holds <code>NEW</code>, <code>--</code> and <code>4.1/5</code> among the numbers</td></tr><tr><td>Order_Date</td><td>str</td><td>dates stored as text in several layouts</td></tr><tr><td>Delivery_Time_mins</td><td>float64</td><td>looks fine, but holds -15 and 847</td></tr></tbody></table></div>
+<p>A correct dtype does not mean correct values. Older pandas and some Colab runtimes print <code>object</code> instead of <code>str</code>; both mean text here.</p>
+<p>Look at a random sample, not only the head. The first rows may be the cleanest. <code>random_state</code> makes the sample the same for everyone.</p>
+<h2>Ask why a value is missing</h2>
+<p>Delivery time is missing in 53 of 155 rows (34.2%).</p>
+<pre><code>gap = df["Delivery_Time_mins"].isna()
+pd.crosstab(df["Online_Order"], gap)</code></pre>
+<p>All 53 gaps are dine-in orders. Nothing was delivered, so there is no delivery time. This is a <b>structural</b> gap, not a mistake. Do not fill it.</p>
+<h2>Spellings split your groups</h2>
+<p>There are 5 real cities and 13 spellings. The line a new analyst would run gives one city three answers:</p>
+<div class="tw"><table><thead><tr><th>City value</th><th>Mean delivery time</th></tr></thead><tbody><tr><td>Mumbai</td><td>92.2</td></tr><tr><td>MUMBAI</td><td>32.3</td></tr><tr><td>mumbai</td><td>19.0</td></tr></tbody></table></div>
+<p>Lower-casing merges these three. It does not merge Bangalore with Bengaluru, or Delhi with New Delhi. Only a person knows those are the same.</p>
+<blockquote><p>It ran. It printed a table. It is wrong.</p></blockquote>
+<h2>Do the numbers make sense?</h2>
+<p>Delivery time runs from -15 to 847, with a middle value of 35. A negative time cannot happen, and 847 minutes is 14 hours. Also compare ratings with their counts: a 5.0 from 2 people is not better than a 4.1 from 1,243.</p>
+<h2>Show me the rows</h2>
+<p>A condition gives True or False for each row. <code>df[condition]</code> keeps the True rows.</p>
+<pre><code>df[df["Delivery_Time_mins"] &lt; 0]                                  # 5 rows
+df.loc[df["Delivery_Time_mins"] &lt; 0, ["City", "Delivery_Time_mins"]]
+df[(df["Delivery_Time_mins"] &lt; 0) &amp; (df["Order_Value"] == 0)]     # 1 row
+df["Hours"] = (df["Delivery_Time_mins"] / 60).round(2)            # new column</code></pre>
+<p>Use <code>&amp;</code> for and, <code>|</code> for or, and put each condition in its own parentheses. The same filter in SQL is <code>SELECT ... FROM orders_raw WHERE Delivery_Time_mins &lt; 0</code>, and it returns the same five rows.</p>
+<p>True counts as 1, so <code>condition.sum()</code> counts the matching rows. A missing value is never below 0, so it gives False.</p>
+<h2>Common mistakes</h2>
+<ul><li>Writing <code>df.shape()</code>. It raises a TypeError.</li><li>Leaving out the parentheses around each condition. Python raises "The truth value of a Series is ambiguous".</li><li>Filling the 53 gaps before asking why they are there.</li><li>Reporting an average by city before checking how many city values there are.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Delivery_Time_mins is float64. Is it clean?</summary><p>Not necessarily. The dtype says nothing about whether the values make sense.</p></details>
+<details><summary>Why did groupby on City give 13 rows for 5 cities?</summary><p>pandas treats each spelling as a separate value, including letter case.</p></details>
+<details><summary>What would you tell the manager today?</summary><p>Three findings, and what must be fixed before any number can be trusted.</p></details></article></body></html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="520" viewBox="0 0 1300 520" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect x="10" y="10" width="1280" height="500" fill="#C9A66B" stroke="#7A5A2A" stroke-width="12"/>
+  <g transform="rotate(-2 330 250)">
+    <rect x="80" y="70" width="500" height="360" fill="#FFF3B0" stroke="#B8A23A" stroke-width="3"/>
+    <circle cx="330" cy="86" r="16" fill="#C0392B" stroke="#7B1F16" stroke-width="3"/>
+    <text x="120" y="160" font-size="34" font-weight="700" fill="#333">CASE 1</text>
+    <text x="120" y="225" font-size="40" font-weight="700" fill="#1A4072">The impossible</text>
+    <text x="120" y="275" font-size="40" font-weight="700" fill="#1A4072">top ten</text>
+    <text x="120" y="340" font-size="30" fill="#333">Formula checked twice.</text>
+    <text x="120" y="385" font-size="30" fill="#333">Nothing is wrong.</text>
+  </g>
+  <g transform="rotate(3 930 250)">
+    <rect x="700" y="90" width="460" height="320" fill="#FFFFFF" stroke="#999" stroke-width="3"/>
+    <circle cx="930" cy="106" r="16" fill="#C0392B" stroke="#7B1F16" stroke-width="3"/>
+    <text x="730" y="180" font-size="30" fill="#333">Status</text>
+    <text x="730" y="240" font-size="44" font-weight="700" fill="#C0392B">PINNED</text>
+    <text x="730" y="305" font-size="30" fill="#333">Unresolved until</text>
+    <text x="730" y="350" font-size="30" fill="#333">Episode 5.</text>
+  </g>
+</svg>

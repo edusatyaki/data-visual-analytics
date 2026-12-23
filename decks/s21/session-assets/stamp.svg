@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 470" font-family="Inter, Helvetica, Arial, sans-serif">
+  <g font-size="32" fill="#1A4072">
+    <text x="20" y="50" font-weight="700">row</text><text x="170" y="50" font-weight="700">State</text><text x="520" y="50" font-weight="700">Sales</text>
+    <text x="700" y="50" font-weight="700">{ FIXED [Region] : SUM([Sales]) }</text>
+    <line x1="20" y1="64" x2="1460" y2="64" stroke="#1A4072" stroke-width="3"/>
+    <text x="20" y="112">1</text><text x="170" y="112">California</text><text x="520" y="112">60</text>
+    <text x="20" y="162">2</text><text x="170" y="162">California</text><text x="520" y="162">40</text>
+    <text x="20" y="212">3</text><text x="170" y="212">Nevada</text><text x="520" y="212">30</text>
+    <text x="20" y="262">4</text><text x="170" y="262">Nevada</text><text x="520" y="262">20</text>
+    <text x="20" y="312">5</text><text x="170" y="312">Oregon</text><text x="520" y="312">40</text>
+    <text x="20" y="362">6</text><text x="170" y="362">Oregon</text><text x="520" y="362">10</text>
+  </g>
+  <g fill="#F9DCDC" stroke="#E24B4A" stroke-width="3" font-size="32" text-anchor="middle">
+    <rect x="720" y="82" width="140" height="42"/><rect x="720" y="132" width="140" height="42"/><rect x="720" y="182" width="140" height="42"/>
+    <rect x="720" y="232" width="140" height="42"/><rect x="720" y="282" width="140" height="42"/><rect x="720" y="332" width="140" height="42"/>
+  </g>
+  <g font-size="32" fill="#B02A29" text-anchor="middle" font-weight="700">
+    <text x="790" y="114">200</text><text x="790" y="164">200</text><text x="790" y="214">200</text><text x="790" y="264">200</text><text x="790" y="314">200</text><text x="790" y="364">200</text>
+  </g>
+  <g font-size="30" fill="#1A4072">
+    <text x="900" y="214">The West total, stamped on every West row.</text>
+    <text x="900" y="258">Every West row carries 200.</text>
+  </g>
+  <text x="20" y="440" font-size="32" fill="#1A4072" font-weight="700">Next to an aggregate, wrap it: MAX.</text>
+</svg>

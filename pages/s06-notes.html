@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s06 Notes: Charts and dashboards that make a point</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 6 · Spreadsheets · Notes</p><h1>Charts and dashboards that make a point</h1><p class="sub">Choose a chart from the claim, write a title that states the finding, and build a small dashboard that answers one question.</p><h2>In short</h2>
+<p>A chart always makes a claim. Decide the claim, pick the chart that makes it, and write it as the title with a number. Then build a dashboard around one question and cut whatever does not serve it.</p>
+<h2>Choose the chart from the claim</h2>
+<div class="tw"><table><thead><tr><th>You want to show</th><th>Use</th><th>Avoid</th></tr></thead><tbody><tr><td>Comparison across categories</td><td>bar or column</td><td>pie</td></tr><tr><td>Trend over time</td><td>line</td><td>bar</td></tr><tr><td>Part of a whole</td><td>pie, up to 5 slices</td><td>pie with more than 5</td></tr><tr><td>Relationship between two numbers</td><td>scatter</td><td>line</td></tr><tr><td>Distribution of one number</td><td>histogram or box plot</td><td>bar of averages</td></tr><tr><td>Ranking</td><td>sorted horizontal bar</td><td>unsorted column</td></tr></tbody></table></div>
+<p>The placement rates by sector are 81.8%, 76.8%, 70.2% and 45.0%. In a pie they would add up to 274%, which makes no sense: a rate is not a share. A sorted bar compares them properly.</p>
+<p><b>Line or bar?</b> A line claims a flow and a bar claims separate batches. The rates for 2023, 2024 and 2025 are 80%, 80% and 57%, but the 2025 batch is still in its placement season. Neither chart should claim that placement is falling.</p>
+<h2>Write the finding as the title</h2>
+<div class="tw"><table><thead><tr><th>Weak</th><th>Finding</th></tr></thead><tbody><tr><td>Placement Rate by Sector</td><td>Finance places 45% of its students; every other sector places 70% or more</td></tr><tr><td>Average Offer by Sector</td><td>Consulting offers run 40% above IT, but only 7.9% of placed students landed there</td></tr><tr><td>Referral vs Non-Referral Offers</td><td>Referrals lift Finance offers by 23%; in IT they lift nothing</td></tr></tbody></table></div>
+<p>Axes say what the reader is looking at. The title says what to remember. Read the title aloud against the chart: "IT has the highest placement rate" was false, because IT is third.</p>
+<h2>Remove what competes with the finding</h2>
+<ul><li>Keep the title, clear axis labels, and a scale that starts at zero for bars.</li><li>Use a legend only when there are two or more series.</li><li>Use data labels only when they replace the axis.</li><li>Remove 3-D depth, and remove gridlines or keep them faint.</li></ul>
+<h2>Stack counts, cluster rates</h2>
+<p>Stacking the four sector rates for Bangalore gives a column that reaches 243%. That number means nothing. Stack things that add up, such as counts of placed students. Use clustered columns for rates.</p>
+<h2>Build the dashboard</h2>
+<ol><li>Write the question: where does CampusHire place its students well, and where does it not?</li><li>Write the title you expect, before the chart.</li><li>Build the pivot: city in Rows, sector in Columns, average of <code>placed</code> in Values.</li><li>Insert a clustered column PivotChart.</li><li>Insert a slicer on graduation_year and wire it with <b>Report Connections</b>.</li><li>Add KPI and title cells that read the pivot.</li></ol>
+<p><code>GETPIVOTDATA</code> reads one value from a pivot by name, so the cell follows the slicer:</p>
+<pre><code>=GETPIVOTDATA("Placement rate", Pivot!$A$3)
+=K2&amp;" leads placement at "&amp;K3&amp;"; "&amp;K4&amp;" trails at "&amp;K5</code></pre>
+<p>With all years selected, the second formula reads "Consulting leads placement at 82%; Finance trails at 45%". On 2025 it becomes 79% and 32%.</p>
+<blockquote><p>Check the count behind a live title. For MBA it says "IT leads placement at 100%", and that is only 2 students.</p></blockquote>
+<h2>One dashboard, one question</h2>
+<p>A chart is <b>coherent</b> if it answers part of the dashboard's question. A chart is <b>bolted on</b> if it is correct but answers a different one. GPA against offer is a good chart, but it is about pay, not placement, so it goes.</p>
+<p>Also name what the dashboard cannot answer. It shows that Consulting leads. It cannot say whether firms recruit more or the students are stronger.</p>
+<h2>Common mistakes</h2>
+<ul><li>Picking the chart from the gallery before knowing the claim.</li><li>Using a pie for rates, or for 17 companies.</li><li>Letting a reference chart move with the slicer. Untick it in Report Connections.</li><li>Reading an unfinished year as a fall.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>A stacked column of four sector rates reaches 305% for Hyderabad. What does that mean?</summary><p>Nothing. Rates do not add up. Cluster them, or stack the counts.</p></details>
+<details><summary>When does a chart need a legend?</summary><p>When it has more than one series.</p></details>
+<details><summary>Your title says IT leads and the chart shows Consulting on top. What went wrong?</summary><p>The claim outran the evidence. Fix the title.</p></details></article></body></html>

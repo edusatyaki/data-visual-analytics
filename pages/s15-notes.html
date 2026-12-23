@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s15 Notes: Forecasting a time series: ARIMA and SARIMA</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 15 · Python · Notes</p><h1>Forecasting a time series: ARIMA and SARIMA</h1><p class="sub">Turn dated rows into a monthly series, split trend from season, fit ARIMA and SARIMA, and judge them on months they never saw.</p><h2>In short</h2>
+<p>A forecast is a guess with structure: it states its assumptions, gives a range, and can be checked later. This session goes from raw dates to a seasonal model, and then tests the models on data they have not seen.</p>
+<h2>From dated rows to a series</h2>
+<p>On the raw file <code>errors=&#x27;coerce&#x27;</code> reads 77 of 155 dates and turns the other 78 into NaT with no message. May then shows Rs 4,960 instead of 20,940. Always count <code>isna()</code> after parsing dates.</p>
+<pre><code>df.set_index('Order_Date').resample('ME')['Order_Value'].agg(['sum', 'count'])</code></pre>
+<p><code>resample(&#x27;ME&#x27;)</code> makes one row for each month end. It needs dates as the index.</p>
+<p>Five months are not enough. A model fitted on March to July runs without an error, but its range for August is -2,763 to 44,306. A negative order value is impossible. For a yearly pattern you need at least two full years. The rest of the session uses a made-up series of 72 months.</p>
+<h2>Three parts of a series</h2>
+<p><code>value = trend + seasonality + residual</code></p>
+<ul><li><b>Trend:</b> the long-run direction.</li><li><b>Seasonality:</b> a pattern that repeats after a fixed number of rows (12 for monthly data).</li><li><b>Residual:</b> what is left. It should look like noise.</li></ul>
+<p><code>seasonal_decompose(ts, model=&#x27;additive&#x27;, period=12)</code> shows a peak in April (+24.2) and a low in October (-26.1).</p>
+<h2>Stationarity</h2>
+<p>A stationary series keeps the same mean and spread over time. ARIMA needs one. If there is a trend, take the <b>difference</b>: each value minus the one before.</p>
+<p>The <b>ADF test</b> checks this. Its null hypothesis is "not stationary", so it reads the other way round: a small p-value is the good news.</p>
+<div class="tw"><table><thead><tr><th>Series</th><th>ADF p</th><th>Reading</th></tr></thead><tbody><tr><td>Original</td><td>0.9976</td><td>not stationary</td></tr><tr><td>First difference</td><td>0.0000</td><td>stationary, so d = 1</td></tr></tbody></table></div>
+<h2>ARIMA(p, d, q)</h2>
+<div class="tw"><table><thead><tr><th>Letter</th><th>Meaning</th><th>Hint</th></tr></thead><tbody><tr><td>p</td><td>past values used</td><td>PACF cuts off after lag p</td></tr><tr><td>d</td><td>times differenced</td><td>from the ADF test</td></tr><tr><td>q</td><td>past errors used</td><td>ACF cuts off after lag q</td></tr></tbody></table></div>
+<p>Here neither plot cuts off. The ACF swings to -0.44 at lag 6 and 0.38 at lag 12, which is a yearly wave. ARIMA(1,1,1) has no way to carry a season, so its forecast is nearly flat: about 205 for December 2024, with a 95% interval of 97 to 314.</p>
+<blockquote><p>Give the estimate and the range. The band widens because each month builds on the errors before it.</p></blockquote>
+<h2>SARIMA</h2>
+<p>SARIMA adds seasonal terms and a season length m: <code>order=(1,1,1), seasonal_order=(1,1,1,12)</code>. Its forecast has the wave, with a peak near 232 in May and a low near 188 in October.</p>
+<p><b>AIC</b> scores fit with a penalty for extra parameters. Lower is better, and a gap of 2 or less means little. ARIMA scores 571.91 and SARIMA 432.72.</p>
+<p><b>SARIMAX</b> adds outside columns. In the demo, the weekly discount share made the AIC worse (102.71 to 104.60, p = 0.771), so it does not belong. You would also need to know its future values.</p>
+<h2>Judge on unseen months</h2>
+<p>Fit on the first 60 months, forecast the last 12 and compare.</p>
+<div class="tw"><table><thead><tr><th>Model</th><th>RMSE on the last 12 months</th></tr></thead><tbody><tr><td>Straight line</td><td>18.6</td></tr><tr><td>ARIMA</td><td>18.5</td></tr><tr><td>SARIMA</td><td>7.1</td></tr></tbody></table></div>
+<p>RMSE is the typical size of the error, in the units of the data. The line and ARIMA are equally weak, and SARIMA clearly wins.</p>
+<p>Check the residuals too. If they still show a pattern, the model has missed something. ARIMA's residuals have bars outside the band at lags 4 and 6. SARIMA's do not.</p>
+<h2>Common mistakes</h2>
+<ul><li>Not counting NaT after parsing dates.</li><li>Reading the ADF test backwards.</li><li>Giving a forecast without its interval.</li><li>Choosing a model by how well it fits the past.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Which d do we use, and why?</summary><p>d = 1. One difference took the ADF p-value from 0.9976 to 0.0000.</p></details>
+<details><summary>Why did the ARIMA forecast go flat?</summary><p>It has no seasonal terms, so it cannot carry the wave forward.</p></details>
+<details><summary>What is m for monthly data with a yearly pattern?</summary><p>12, the number of rows in one season.</p></details></article></body></html>

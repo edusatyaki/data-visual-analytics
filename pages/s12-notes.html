@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s12 Notes: Everything at once: many variables</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 12 · Python · Notes</p><h1>Everything at once: many variables</h1><p class="sub">Group by several keys, read a correlation matrix, build features as hypotheses, and use PCA to see many columns at once.</p><h2>In short</h2>
+<p>"What type of restaurant should she open?" cannot be answered with one column. Rating, volume, price and city all matter. Looking at combinations gives better answers, but each combination has fewer rows, so counts matter even more.</p>
+<h2>Several keys at once</h2>
+<pre><code>keys = ['City', 'Cuisine_Type', 'Online_Order']
+orders.groupby(keys).agg(
+    median_rating=('Rating', 'median'),
+    total_orders=('Order_Value', 'count'))</code></pre>
+<p>Each combination of values becomes one group. There are 28 combinations here. Asking for 20 or more orders leaves <b>none</b>. The group sizes jump from 4 to 7, so a cut-off of 5 sits in the gap.</p>
+<blockquote><p>A threshold is a decision. Write it down with its reason.</p></blockquote>
+<p><code>nlargest(5, &#x27;median_rating&#x27;)</code> returns the top rows. The top row, Mumbai seafood at 4.5, comes from one single restaurant. The top by rating and the top by volume are different lists, and a good recommendation needs both.</p>
+<h2>Reading a correlation matrix</h2>
+<ol><li>Ignore the diagonal. It is always 1.</li><li>Find the largest values off the diagonal.</li><li>Look for signs you did not expect.</li><li>Look at what is close to zero.</li></ol>
+<p>Cost for two and order value correlate at 0.70. When two predictors tell the same story, it is called <b>multicollinearity</b>: you cannot say which one is behind a pattern.</p>
+<p>Check which table you used. Rating against Rating_Count is -0.30 on 18 restaurants and +0.18 on 150 orders.</p>
+<h2>Feature engineering</h2>
+<p>A raw column is a measurement. An engineered feature is a <b>hypothesis in a column</b>. Write the hypothesis first, as a comment.</p>
+<div class="tw"><table><thead><tr><th>Feature</th><th>Hypothesis</th><th>Result</th></tr></thead><tbody><tr><td>Value_Score = rating per Rs 100</td><td>a rating per rupee shows value</td><td>Chennai 1.48 and Hyderabad 1.47 lead</td></tr><tr><td>Weighted_Rating = rating × count ÷ mean count</td><td>many reviews deserve more weight</td><td>Spice Garden, Royal Feast and Southern Kitchen lead</td></tr><tr><td>Delivery_Reliable = faster than the city median</td><td>faster delivery means a higher rating</td><td>did not hold: 3.8 against 3.9</td></tr></tbody></table></div>
+<p>A hypothesis can fail. Report that too.</p>
+<p><b>A quiet bug.</b> The first Delivery_Reliable had 105 zeros. Only 52 orders were actually slower. The other 53 are dine-in orders with no time, and <code>NaN &lt; 37</code> is False, so they landed in the zero group. Set them back to NaN.</p>
+<p>Weighted_Rating is a ranking score and not a rating on the 1 to 5 scale. It mostly sorts by the number of reviews.</p>
+<h2>PCA</h2>
+<p>Correlated columns repeat the same information. PCA finds the directions along which the rows vary most, so you can describe them with fewer numbers.</p>
+<pre><code>X = rest[feats].dropna()
+scaled = StandardScaler().fit_transform(X)
+pca = PCA(n_components=2).fit(scaled)
+pca.explained_variance_ratio_      # [0.426 0.339]</code></pre>
+<ul><li><b>Scale first.</b> Otherwise the column with the biggest numbers dominates.</li><li><b>Check the rows.</b> <code>dropna</code> left 12 of the 18 restaurants.</li><li><b>Read the share kept.</b> Two directions keep 76.5%, so about a quarter is lost.</li><li><b>Read the weights.</b> Direction 1 is mostly order value (0.60), cost for two (0.47) and rating (0.43): roughly, price level.</li></ul>
+<h2>When the answer flips</h2>
+<p>In the jobs file, Marketing &amp; Growth has the highest median pay at 10 lakh. Inside the 6+ years band, among cells with at least 10 jobs, it is the lowest at 12.2 lakh. The reason: 46% of its jobs ask for 6 or more years, against 19% for Software Engineering. Experience lifted its median, not the specialisation.</p>
+<h2>Common mistakes</h2>
+<ul><li>Ranking combinations before looking at their sizes.</li><li>Letting a comparison with NaN turn missing values into zeros.</li><li>Running PCA without scaling.</li><li>Quoting a PCA result without the number of rows it used.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Why did the n ≥ 20 filter return an empty table?</summary><p>Splitting 150 orders into 28 combinations leaves at most 17 in any one of them.</p></details>
+<details><summary>What comes before the code of an engineered feature?</summary><p>The hypothesis.</p></details>
+<details><summary>What does explained_variance_ratio_ tell you?</summary><p>The share of the total variation that each component keeps.</p></details></article></body></html>

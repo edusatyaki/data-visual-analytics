@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="560" viewBox="0 0 1300 560" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect x="20" y="20" width="700" height="520" fill="#FFFFFF" stroke="#1A4072" stroke-width="5"/>
+  <text x="36" y="52" font-size="24" fill="#1A4072" font-weight="700">Vertical container (master), fixed 1200 x 800</text>
+  <rect x="40" y="66" width="660" height="80" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/><text x="58" y="114" font-size="27" fill="#1A4072">Horizontal: header (logo, title, filters)</text>
+  <rect x="40" y="156" width="660" height="80" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/><text x="58" y="204" font-size="27" fill="#1A4072">Horizontal: KPI row</text>
+  <rect x="40" y="246" width="660" height="150" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/><text x="58" y="300" font-size="27" fill="#1A4072">Horizontal: primary row</text>
+  <rect x="58" y="316" width="300" height="66" fill="#FFFFFF" stroke="#1A4072" stroke-width="2"/><rect x="382" y="316" width="300" height="66" fill="#FFFFFF" stroke="#1A4072" stroke-width="2"/>
+  <rect x="40" y="406" width="660" height="124" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/><text x="58" y="452" font-size="27" fill="#1A4072">Horizontal: secondary row</text>
+  <rect x="58" y="466" width="300" height="52" fill="#FFFFFF" stroke="#1A4072" stroke-width="2"/><rect x="382" y="466" width="300" height="52" fill="#FFFFFF" stroke="#1A4072" stroke-width="2"/>
+  <g font-size="32" fill="#1A4072"><text x="790" y="100" font-weight="700">Walls first</text><text x="790" y="146" font-size="28">containers, empty</text>
+  <text x="790" y="260" font-weight="700">Furniture second</text><text x="790" y="306" font-size="28">drop the sheets in</text>
+  <text x="790" y="420" font-weight="700">Float only a logo</text><text x="790" y="466" font-size="28">everything else tiled</text></g>
+</svg>

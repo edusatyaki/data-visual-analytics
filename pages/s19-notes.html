@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s19 Notes: Tableau episode 3: the number nobody typed</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 19 · Tableau · Notes</p><h1>Tableau episode 3: the number nobody typed</h1><p class="sub">Combine tables without inventing rows, choose between union, join, relationship and blend, and organise fields with hierarchies, groups, sets and bins.</p><h2>In short</h2>
+<p>A chart said there were 3,203 account managers in the West. There is one. Nobody typed a wrong value and no formula was broken: the join copied one manager onto 3,203 order lines. Know the grain of each table, and count rows before and after.</p>
+<h2>Grain</h2>
+<p>The <b>grain</b> is what one row stands for.</p>
+<div class="tw"><table><thead><tr><th>Table</th><th>One row is</th><th>Rows</th></tr></thead><tbody><tr><td>Orders</td><td>one order line</td><td>9,994 (5,009 orders)</td></tr><tr><td>Returns</td><td>one returned order</td><td>296</td></tr><tr><td>People</td><td>one region</td><td>4</td></tr></tbody></table></div>
+<h2>Joins</h2>
+<p>A join matches rows on a key and makes one wide table.</p>
+<div class="tw"><table><thead><tr><th>Join</th><th>Keeps</th></tr></thead><tbody><tr><td>Inner</td><td>only matches</td></tr><tr><td>Left</td><td>every left row, with Null for misses</td></tr><tr><td>Right</td><td>every right row</td></tr><tr><td>Full</td><td>everything from both</td></tr></tbody></table></div>
+<p>Tableau's default is <b>Inner</b>. Orders joined to Returns with the default keeps 800 lines and drops 9,194, with no message. With Left you keep all 9,994.</p>
+<p>The join to People keeps 9,994 rows too, but each line now carries a manager name. Counting managers then counts order lines.</p>
+<blockquote><p>The seatbelt: count rows before, count rows after, explain any difference.</p></blockquote>
+<h2>Unions</h2>
+<p>A union stacks rows from files with the same columns. The two year files have 4,095 and 5,899 rows, which makes 9,994 with 21 columns.</p>
+<p>If one file says "Sales" and the other says "Sale Amount", the row count still looks right. But you get 22 columns, 5,899 empty Sales values and a total of 954,780 instead of 2,297,201. So count the <b>columns</b> too.</p>
+<h2>Relationships</h2>
+<p>Drag a table <b>next to</b> another one and Tableau draws a line between them. The tables stay separate, and Tableau works out the join for each view. Now the West shows 1 manager, 3,203 order lines and 725,458 in sales, all correct.</p>
+<h2>Which tool?</h2>
+<div class="tw"><table><thead><tr><th>Situation</th><th>Tool</th></tr></thead><tbody><tr><td>Same columns, more rows</td><td>union</td></tr><tr><td>Same grain, and you want one flat table</td><td>join</td></tr><tr><td>Different grains, same source</td><td>relationship (the default)</td></tr><tr><td>Different data sources</td><td>blend</td></tr></tbody></table></div>
+<p>Union stacks. Join flattens. Relationship respects. Blend bridges.</p>
+<h2>Organising fields</h2>
+<ul><li><b>Hierarchy:</b> click down from Region to State to City.</li><li><b>Group:</b> merges members into fewer categories. It is fixed by hand. Top ten states plus "Other states" (39 states, 30.8% of sales).</li><li><b>Set:</b> each member is In or Out. A Top 10 set updates when the data changes. The top 10 customers make 6.7% of sales.</li><li><b>Bins:</b> cut a measure into ranges. With bins of 100, the first bin holds 6,226 of the 9,994 order lines.</li></ul>
+<h2>Common mistakes</h2>
+<ul><li>Accepting the default Inner join.</li><li>Checking rows but not columns after a union.</li><li>Joining a table with one row per region to a table of order lines, and then counting.</li><li>Using a group when you need a condition.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Why did joining Returns not inflate the rows?</summary><p>Returns has one row per order, so each order line matched at most once.</p></details>
+<details><summary>You want to merge "SaaS", "saas" and "SAAS". Group or set?</summary><p>A group. It changes which category a member belongs to.</p></details>
+<details><summary>Sales targets live in a database and orders in a CSV file. Which tool?</summary><p>A blend, as the deck teaches it.</p></details></article></body></html>

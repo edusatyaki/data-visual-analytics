@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s17 Notes: Tableau episode 1: first day on the job</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 17 · Tableau · Notes</p><h1>Tableau episode 1: first day on the job</h1><p class="sub">Connect a file in Tableau, learn the two questions that decide how every field behaves, and publish a first chart.</p><h2>In short</h2>
+<p>Every drag in Tableau writes a query. Two questions explain nearly everything you see: is the field a dimension or a measure, and is it discrete or continuous? Pill colour answers only the second one.</p>
+<h2>Where Tableau fits</h2>
+<div class="tw"><table><thead><tr><th>Task</th><th>Excel</th><th>Tableau</th></tr></thead><tbody><tr><td>Quick calculation on 500 rows</td><td>right tool</td><td>too much</td></tr><tr><td>Exploring more than 1M rows</td><td>struggles</td><td>built for it</td></tr><tr><td>Live database</td><td>manual refresh</td><td>native</td></tr><tr><td>Dashboards for different roles</td><td>fragile</td><td>governed</td></tr></tbody></table></div>
+<p>You use Tableau <b>Public</b>. It is free, and it publishes to a public profile. Never publish anything confidential there.</p>
+<h2>The workspace</h2>
+<div class="tw"><table><thead><tr><th>Region</th><th>What it is for</th></tr></thead><tbody><tr><td>Data pane</td><td>your fields: dimensions above the line, measures below</td></tr><tr><td>Analytics pane</td><td>trend lines, reference lines, forecasts</td></tr><tr><td>Columns and Rows</td><td>the structure of the chart</td></tr><tr><td>Filters shelf</td><td>keeps only the rows you want</td></tr><tr><td>Marks card</td><td>how each mark is drawn</td></tr><tr><td>Canvas</td><td>the chart itself</td></tr><tr><td>Show Me</td><td>chart types Tableau can suggest</td></tr></tbody></table></div>
+<h2>Live or extract</h2>
+<ul><li><b>Live:</b> Tableau asks the source every time. Choose it when the data must be current.</li><li><b>Extract:</b> Tableau keeps its own copy, a <code>.hyper</code> file. Choose it for reports, sharing, slow sources and offline work.</li></ul>
+<p>It is a decision for each project, not a default.</p>
+<h2>Question 1: dimension or measure?</h2>
+<p>Ask: <b>does averaging it make business sense?</b> Average Sales, yes, so it is a measure. Average Region means nothing, so it is a dimension.</p>
+<p>A number is not always a measure. The average Postal Code is 55,190.4, which is nonsense. Right-click a field to convert it if Tableau guessed wrong.</p>
+<p>A measure alone gives one number (Sales: 2,297,201). A dimension alone gives a list. Together they give a chart.</p>
+<h2>Question 2: discrete or continuous?</h2>
+<ul><li><b>Discrete (blue):</b> separate buckets. Tableau draws <b>headers</b>.</li><li><b>Continuous (green):</b> an unbroken range. Tableau draws an <b>axis</b>.</li></ul>
+<div class="tw"><table><thead><tr><th></th><th>Discrete, blue</th><th>Continuous, green</th></tr></thead><tbody><tr><td>Dimension</td><td>Region, Category</td><td>Order Date on a timeline</td></tr><tr><td>Measure</td><td>Sales switched to discrete</td><td>Sales, Profit</td></tr></tbody></table></div>
+<blockquote><p>Blue does not mean dimension. It means discrete.</p></blockquote>
+<p>Order Date works both ways. As a discrete month you get 12 headers with all years together, good for comparing seasons. As a continuous month you get 48 points from 2019 to 2022, good for seeing the trend.</p>
+<h2>Build and save</h2>
+<ol><li>Connect, Microsoft Excel, pick the Superstore file, drag Orders to the canvas.</li><li>Drag Category to Rows and Sales to Columns.</li><li><b>File, Save As</b> saves a <code>.twbx</code> file on your laptop.</li><li><b>File, Save to Tableau Public As</b> puts it online with a link.</li></ol>
+<h2>Common mistakes</h2>
+<ul><li>Saying that blue means dimension.</li><li>Treating Postal Code as a measure.</li><li>Saving to Tableau Public when you wanted a local copy.</li><li>Sending someone eleven charts with no guide to which one matters.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>You flip SUM(Sales) to discrete. Is it still a measure?</summary><p>Yes. Only the display changed: headers instead of an axis.</p></details>
+<details><summary>How do you see a 48-month trend?</summary><p>Right-click the date pill and choose the second Month, the continuous one.</p></details>
+<details><summary>A client needs yesterday's report on a flight. Live or extract?</summary><p>Extract. There is no connection on the plane.</p></details></article></body></html>

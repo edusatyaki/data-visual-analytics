@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="360" viewBox="0 0 1300 360" font-family="Inter, Helvetica, Arial, sans-serif">
+  <text x="40" y="60" font-size="40" fill="#1A4072" font-weight="700">500 job postings, shuffled once with random_state=42</text>
+  <rect x="40" y="100" width="960" height="110" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/>
+  <rect x="1000" y="100" width="240" height="110" fill="#FBE3CC" stroke="#B85C0A" stroke-width="3"/>
+  <text x="70" y="168" font-size="44" fill="#1A4072" font-weight="700">Training: 400 rows (80%)</text>
+  <text x="1030" y="168" font-size="44" fill="#B85C0A" font-weight="700">Test: 100</text>
+  <text x="40" y="270" font-size="38" fill="#1A4072">The textbook: the model learns from these rows.</text>
+  <text x="40" y="326" font-size="38" fill="#B85C0A">The exam: the model never sees these rows until it is scored.</text>
+</svg>

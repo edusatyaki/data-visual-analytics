@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="440" viewBox="0 0 1300 440" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A4072"/></marker></defs>
+  <g fill="#DCE7F5" stroke="#1A4072" stroke-width="3"><rect x="20" y="60" width="380" height="260"/><rect x="460" y="60" width="380" height="260"/><rect x="900" y="60" width="380" height="260"/></g>
+  <line x1="402" y1="190" x2="458" y2="190" stroke="#1A4072" stroke-width="4" marker-end="url(#a)"/><line x1="842" y1="190" x2="898" y2="190" stroke="#1A4072" stroke-width="4" marker-end="url(#a)"/>
+  <g fill="#1A4072" font-size="26"><text x="44" y="108" font-size="36" font-weight="700">Excel, s01 to s07</text><text x="44" y="162">What is the question?</text><text x="44" y="204">Clean it, count with</text><text x="44" y="236">conditions, pivot, chart,</text><text x="44" y="268">forecast what-if</text><text x="44" y="304" font-size="20" font-style="italic">Module 1: cafe, CampusHire</text>
+  <text x="484" y="108" font-size="36" font-weight="700">Python, s08 to s16</text><text x="484" y="162">Diagnose and fix 155</text><text x="484" y="204">rows, describe, test,</text><text x="484" y="236">forecast, model: and</text><text x="484" y="268">draw it honestly</text><text x="484" y="304" font-size="20" font-style="italic">Module 2: Zomato orders</text>
+  <text x="924" y="108" font-size="36" font-weight="700">Tableau, s17 to s22</text><text x="924" y="162">Six episodes at</text><text x="924" y="204">Superstore: a dashboard</text><text x="924" y="236">that argues a case</text><text x="924" y="268">without you in the room</text><text x="924" y="304" font-size="20" font-style="italic">Module 3: Superstore</text></g>
+  <text x="20" y="40" font-size="30" fill="#1A4072" font-weight="700">s01: thinking like an analyst, the question before the tool</text>
+  <text x="20" y="390" font-size="30" fill="#1A4072" font-weight="700">The same habit all the way: question, data, decision, defence</text>
+</svg>

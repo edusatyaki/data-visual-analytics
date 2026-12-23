@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s09 Notes: Fixing data without losing information</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 9 · Python · Notes</p><h1>Fixing data without losing information</h1><p class="sub">Fix each problem in the order file with a reason, keep the evidence, and turn the whole cleaning into one repeatable function.</p><h2>In short</h2>
+<p>Finding a problem is half the work. Now you decide what to do about each one and write down why. The result is one function, <code>clean_zomato()</code>, that gives the same answer on every machine.</p>
+<h2>The loop for every problem</h2>
+<ol><li><b>Find it:</b> a command and its output.</li><li><b>Understand it:</b> why is it like this?</li><li><b>Decide:</b> list the options and choose one.</li><li><b>Document it:</b> one row in the decision log, including what could go wrong.</li></ol>
+<blockquote><p>A cleaning step with no recorded reason is a guess that looks like work.</p></blockquote>
+<p>Work on a copy: <code>work = df.copy()</code>.</p>
+<h2>Five kinds of problem</h2>
+<div class="tw"><table><thead><tr><th>Kind</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>Type</td><td>the column has the wrong type</td><td>ratings and dates stored as text</td></tr><tr><td>Missing</td><td>values are absent</td><td>53 delivery times</td></tr><tr><td>Consistency</td><td>one thing is written many ways</td><td>13 spellings of 5 cities</td></tr><tr><td>Validity</td><td>typed correctly but wrong</td><td>-15 minutes</td></tr><tr><td>Structural</td><td>the shape is wrong</td><td>restaurants repeated on every order</td></tr></tbody></table></div>
+<h2>Type</h2>
+<pre><code>r = work['Rating'].astype(str).str.replace('/5', '', regex=False)
+work['Rating'] = pd.to_numeric(r, errors='coerce')</code></pre>
+<p>The missing count goes from 0 to 10. That is not damage. <code>NEW</code> and <code>--</code> were never ratings, and NaN makes that visible. All ten rows belong to R015, which has 0 reviews, so both mean "no rating yet".</p>
+<p>One date format reads only 77 of 155 dates, and <code>errors=&#x27;coerce&#x27;</code> hides the failure. <code>parse_date</code> tries four formats, day first, and leaves 0 unreadable. Record the assumption: 03-07-2024 is read as 3 July.</p>
+<h2>Missing values</h2>
+<div class="tw"><table><thead><tr><th>Option</th><th>What happens</th></tr></thead><tbody><tr><td>Drop the rows</td><td>102 rows left; every dine-in order vanishes</td></tr><tr><td>Fill with the median</td><td>53 deliveries that never happened get 35 minutes</td></tr><tr><td>Fill by group</td><td>nothing, because the dine-in group has no times at all</td></tr><tr><td>Flag and keep</td><td>the gap stays and becomes a column you can use</td></tr></tbody></table></div>
+<p>The flag shows something useful: dine-in orders average Rs 736 and delivery orders Rs 572.</p>
+<blockquote><p>The reason a value is missing decides the fix. Not the percentage, and not the column name.</p></blockquote>
+<p><b>When is <code>fillna(0)</code> right?</b> <code>Dine_In_Orders</code> for a restaurant with no dine-in rows is truly 0. A missing delivery time is not 0 minutes: filling it pulls the mean from 44.3 to 28.6.</p>
+<h2>Consistency</h2>
+<ul><li><b>Mechanical</b> fixes lose no meaning: <code>str.strip()</code>, <code>str.title()</code>, <code>str.lower()</code>.</li><li><b>Editorial</b> fixes are a judgement: <code>replace({&#x27;Delhi&#x27;: &#x27;New Delhi&#x27;})</code>.</li></ul>
+<p>Look for proof in the data. R003 appears under both Delhi and New Delhi, and one restaurant cannot be in two cities. After the maps there are 5 cities and 11 cuisines.</p>
+<h2>Validity</h2>
+<div class="tw"><table><thead><tr><th>Kind</th><th>Example</th><th>Action</th></tr></thead><tbody><tr><td>Impossible</td><td>negative delivery time, 5 rows</td><td>drop and count</td></tr><tr><td>Implausible</td><td>847 minutes, order value 0</td><td>keep and ask</td></tr><tr><td>Suspicious</td><td>5.0 from 3 reviews</td><td>flag with <code>Rating_Reliable</code></td></tr></tbody></table></div>
+<p><b>A trap.</b> <code>work[work[&#x27;Delivery_Time_mins&#x27;] &gt;= 0]</code> leaves 97 rows, not 150. NaN is not greater than anything, so the dine-in rows go too. Use <code>work[~(work[&#x27;Delivery_Time_mins&#x27;] &lt; 0)]</code>.</p>
+<h2>Structural</h2>
+<p><code>df.duplicated().sum()</code> is 0, but 137 rows repeat a <code>Restaurant_ID</code>. Count duplicates on the key.</p>
+<p>To keep one row for each restaurant you need a complete rule: highest <code>Rating_Count</code>, then latest <code>Order_Date</code>, then first in the file. Without the tie-break, two sorts kept different rows for 11 restaurants.</p>
+<h2>Order matters</h2>
+<p>Type, then missing, then validity, then consistency, then structural last. Last term's code picked one row per restaurant first and removed negatives after. R004 and R008 disappeared, so 16 restaurants were left instead of 18.</p>
+<p>The final result is 150 orders, 18 restaurants and no restaurants lost.</p>
+<h2>Common mistakes</h2>
+<ul><li>Filling every gap with the median "to keep it simple".</li><li>Trusting a duplicate count of 0 on full rows.</li><li>Merging two spellings without proof.</li><li>Using a rule with no tie-break.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Why did the null count of Rating rise from 0 to 10?</summary><p>NEW and -- became NaN. The values were already unusable, and now that shows.</p></details>
+<details><summary>Is <code>str.lower()</code> mechanical or editorial?</summary><p>Mechanical. No meaning is lost.</p></details>
+<details><summary>Why must impossible rows be dropped before choosing one row per restaurant?</summary><p>If the chosen row is the bad one, the whole restaurant is lost when it is dropped.</p></details></article></body></html>

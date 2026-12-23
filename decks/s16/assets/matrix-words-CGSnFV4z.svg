@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="520" viewBox="0 0 1300 520" font-family="Inter, Helvetica, Arial, sans-serif">
+  <text x="640" y="50" font-size="38" fill="#1A4072" font-weight="700" text-anchor="middle">Predicted</text>
+  <text x="560" y="115" font-size="36" fill="#1A4072" text-anchor="middle">Slow</text>
+  <text x="940" y="115" font-size="36" fill="#1A4072" text-anchor="middle">Fast</text>
+  <text x="40" y="215" font-size="38" fill="#1A4072" font-weight="700">Actual</text>
+  <text x="360" y="245" font-size="36" fill="#1A4072" text-anchor="end">Slow</text>
+  <text x="360" y="425" font-size="36" fill="#1A4072" text-anchor="end">Fast</text>
+  <rect x="380" y="130" width="360" height="170" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/>
+  <rect x="760" y="130" width="360" height="170" fill="#FBE3CC" stroke="#B85C0A" stroke-width="3"/>
+  <rect x="380" y="310" width="360" height="170" fill="#EFEFEF" stroke="#555" stroke-width="3"/>
+  <rect x="760" y="310" width="360" height="170" fill="#DCE7F5" stroke="#1A4072" stroke-width="3"/>
+  <text x="560" y="205" font-size="40" fill="#1A4072" font-weight="700" text-anchor="middle">Caught</text>
+  <text x="560" y="255" font-size="30" fill="#1A4072" text-anchor="middle">slow, said slow</text>
+  <text x="940" y="205" font-size="40" fill="#B85C0A" font-weight="700" text-anchor="middle">Missed</text>
+  <text x="940" y="255" font-size="30" fill="#B85C0A" text-anchor="middle">slow, said fast</text>
+  <text x="560" y="385" font-size="40" fill="#333" font-weight="700" text-anchor="middle">False alarm</text>
+  <text x="560" y="435" font-size="30" fill="#333" text-anchor="middle">fast, said slow</text>
+  <text x="940" y="385" font-size="40" fill="#1A4072" font-weight="700" text-anchor="middle">Left alone</text>
+  <text x="940" y="435" font-size="30" fill="#1A4072" text-anchor="middle">fast, said fast</text>
+</svg>

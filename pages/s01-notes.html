@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s01 Notes: Thinking like an analyst, then your first sheet</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 1 · Spreadsheets · Notes</p><h1>Thinking like an analyst, then your first sheet</h1><p class="sub">What an analyst does, the four levels of analytics, and why one word in a number column can change an average without any warning.</p><h2>In short</h2>
+<p>Data can be wrong while every formula still runs. In this session you learn the four levels of analytics, see that each level depends on the one below it, and use <code>COUNT</code> and <code>COUNTA</code> to catch text hiding in a number column.</p>
+<h2>Quantitative and qualitative data</h2>
+<ul><li><b>Quantitative</b> data is an amount. You can add it and average it. Example: <code>Coffee_Score</code>.</li><li><b>Qualitative</b> data names a group. You can count it, but not average it. Example: <code>Platform</code>.</li></ul>
+<p><code>=AVERAGE(C2:C101)</code> on Platform gives <code>#DIV/0!</code>, because there are no numbers to average. That error is useful: it tells you something is wrong. The dangerous case is the one with no error.</p>
+<h2>The silent error</h2>
+<p>Cell B19 of the poll holds the word <code>eight</code>.</p>
+<div class="tw"><table><thead><tr><th>B19 holds</th><th>AVERAGE(B2:B101)</th><th>Numbers used</th></tr></thead><tbody><tr><td>the word eight</td><td>7.360825</td><td>97</td></tr><tr><td>the number 8</td><td>7.367347</td><td>98</td></tr></tbody></table></div>
+<p>The formula is the same, there is no warning, and the answers differ. <code>AVERAGE</code> skipped the word.</p>
+<h2>The analytics staircase</h2>
+<div class="tw"><table><thead><tr><th>Level</th><th>Question it answers</th><th>Poll example</th><th>Zepto example</th></tr></thead><tbody><tr><td>Descriptive</td><td>What happened?</td><td>The average coffee score is 7.36</td><td>Cancellations by hour, area and restaurant on Friday nights</td></tr><tr><td>Diagnostic</td><td>Why did it happen?</td><td>Why did two students type words?</td><td>Compare Friday 8 to 10 PM with other evenings: prep time, riders or weather?</td></tr><tr><td>Predictive</td><td>What is likely next?</td><td>Which platform will the next cohort pick?</td><td>Forecast next Friday from the last 8 Fridays</td></tr><tr><td>Prescriptive</td><td>What should we do?</td><td>Show the ad only to students who scored 8 or more</td><td>Staggered prep, more riders or a delay notice</td></tr></tbody></table></div>
+<blockquote><p>Every level stands on the one below. If the average is wrong at the base, every diagnosis and prediction built on it is wrong too.</p></blockquote>
+<p>Skipping a level costs money. If a team sends more riders when the real cause is slow restaurant prep, the riders wait and the cancellations continue.</p>
+<h2>The analytics loop</h2>
+<p>Ask, Prepare, Process and clean, Analyse, Tell the story, then back to Ask. Most of this course's time goes into the third step.</p>
+<h2>Two stories</h2>
+<ul><li><b>Spotify Wrapped</b> is prescriptive: skips, repeats and peak hours become a personal story that people share.</li><li><b>John Snow, London, 1854</b> is diagnostic: he drew each cholera death on a street map, and the bars clustered around the Broad Street pump. Deaths were already falling when the handle was removed on 8 September. The map mattered as evidence that cholera travels in water.</li></ul>
+<h2>Your first sheet</h2>
+<p><b>Addresses.</b> A cell is its column letter and row number (<code>B2</code>). A range is first cell, colon, last cell (<code>B2:B101</code>).</p>
+<p><b>Alignment.</b> Numbers sit on the right and text on the left. In a total, numbers are used, text is skipped without a warning, and one error cell makes the whole total an error.</p>
+<p><b>References.</b> Copying a formula down moves every reference down by one row.</p>
+<div class="tw"><table><thead><tr><th>You write</th><th>Kind</th><th>What moves when you copy</th></tr></thead><tbody><tr><td><code>=A2</code></td><td>relative</td><td>row and column</td></tr><tr><td><code>=$A$2</code></td><td>absolute</td><td>nothing</td></tr><tr><td><code>=$A2</code></td><td>mixed</td><td>only the row</td></tr><tr><td><code>=A$2</code></td><td>mixed</td><td>only the column</td></tr></tbody></table></div>
+<p><code>=B2/H1</code> copied down becomes <code>=B3/H2</code>. H2 is empty, so E3 shows <code>#DIV/0!</code>. Write <code>=B2/$H$1</code> to lock the scale cell. On a Mac, Cmd+T or Fn+F4 cycles through the four forms.</p>
+<p><b>Counting.</b></p>
+<div class="tw"><table><thead><tr><th>Formula</th><th>Result on the poll</th><th>Meaning</th></tr></thead><tbody><tr><td><code>=COUNT(B2:B101)</code></td><td>97</td><td>cells that hold numbers</td></tr><tr><td><code>=COUNTA(B2:B101)</code></td><td>99</td><td>cells that are not empty</td></tr><tr><td>COUNTA minus COUNT</td><td>2</td><td>entries that are not numbers</td></tr><tr><td><code>=SUM(B2:B101)</code></td><td>714</td><td>total of the numbers</td></tr></tbody></table></div>
+<h2>Common mistakes</h2>
+<ul><li>Trusting a result because there is no error on the screen.</li><li>Sorting one column alone. If you choose "Continue with the current selection", that column moves and every row is scrambled. Click one cell in the table and sort the whole table.</li><li>Forgetting the dollar signs before copying a formula down.</li><li>Treating a valid number as a sensible one. E73 shows 1.1 because somebody entered 11 on a scale of 1 to 10.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>COUNTA of a column is 99 and COUNT is 97. What does the gap tell you?</summary><p>Two entries are not numbers: words, or numbers stored as text. SUM and AVERAGE skip them.</p></details>
+<details><summary>Why does E19 (<code>=B19/$H$1</code>) show #VALUE!?</summary><p>B19 holds the word eight, and a word cannot be divided.</p></details>
+<details><summary>Which staircase level breaks when someone types eight?</summary><p>Descriptive. Every level above it inherits the error.</p></details>
+<details><summary>Why should a phone number not be stored as a number?</summary><p>You never add or average phone numbers, and a number type drops leading zeros. A phone number is a label.</p></details></article></body></html>

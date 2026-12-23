@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s18 Notes: Tableau episode 2: the wrong chart</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 18 · Tableau · Notes</p><h1>Tableau episode 2: the wrong chart</h1><p class="sub">Pick the chart from the question, control how marks are drawn, and use sorting and filters so the answer is easy to see.</p><h2>In short</h2>
+<p>Priya looked at a pie with 17 slices and asked, "Is Chairs bigger than Tables? I can't tell." The type of question decides the chart. A sorted bar would have answered her at once.</p>
+<h2>Every view is a query</h2>
+<p>Columns and Rows are the structure, the measure pill is the aggregate, and the Marks card is the drawing. A measure pill uses <b>SUM</b> by default. Right-click it to change to AVG or COUNT. A wrong aggregate gives a wrong chart.</p>
+<h2>The Marks card</h2>
+<div class="tw"><table><thead><tr><th>Dial</th><th>What it does</th><th>Watch out</th></tr></thead><tbody><tr><td>Color</td><td>shows a group, or an amount</td><td>hues stop working past about 7 groups</td></tr><tr><td>Size</td><td>scales the mark</td><td>eyes misread area</td></tr><tr><td>Label</td><td>prints a value</td><td>label the extremes, not everything</td></tr><tr><td>Detail</td><td>splits into more marks</td><td>prints nothing</td></tr><tr><td>Tooltip</td><td>shows extra values on hover</td><td>hidden until someone hovers</td></tr><tr><td>Shape</td><td>changes the symbol</td><td>use it rarely</td></tr></tbody></table></div>
+<p><b>Detail is not Label.</b> A scatter of Sales against Profit shows 1 mark. Put Sub-Category on Detail and you get 17. Add State and you get 656. The axes did not move and nothing was printed.</p>
+<h2>Show Me proposes, you decide</h2>
+<p>Select fields, open Show Me and read the recipe strip. Grey means an ingredient is missing. Show Me knows what is <b>valid</b>, not what is <b>right</b>. "Which region sells most?" needs a sorted bar, even when the scatter lights up.</p>
+<h2>The verb picks the chart</h2>
+<div class="tw"><table><thead><tr><th>Question</th><th>Family</th><th>Chart</th></tr></thead><tbody><tr><td>Which is biggest?</td><td>comparison</td><td>sorted bar</td></tr><tr><td>Is it growing?</td><td>trend</td><td>line</td></tr><tr><td>How is it spread?</td><td>distribution</td><td>histogram</td></tr><tr><td>Do they move together?</td><td>relationship</td><td>scatter</td></tr><tr><td>Where?</td><td>geographic</td><td>filled map</td></tr></tbody></table></div>
+<p>The family comes from the question, not from how many fields you use.</p>
+<h2>Maps and dates</h2>
+<ul><li>A globe icon means that Tableau recognises the place. Double-click State/Province to draw the map, then drag Profit to Color.</li><li>Click the plus on a date pill to go from Year to Quarter to Month to Day.</li><li>The blue <b>date part</b> puts all Januaries together. The green <b>date value</b> gives one timeline.</li></ul>
+<h2>Sort and filter</h2>
+<p>Sort by value. Alphabetical order carries no information, and it is the cheapest thing to fix.</p>
+<div class="tw"><table><thead><tr><th>Filter</th><th>Keeps</th></tr></thead><tbody><tr><td>Dimension</td><td>the members you tick</td></tr><tr><td>Measure</td><td>a range of numbers</td></tr><tr><td>Top N</td><td>the leaders only</td></tr></tbody></table></div>
+<p>Right-click a filter and choose Show Filter to give the control to your reader.</p>
+<h2>Case 1: the impossible top ten</h2>
+<p>Filter to the Top 10 customers, then to the West. You get <b>eight</b> names. Two of them spent less than 10 dollars, and Edward Hooks, with 7,448, is missing. Nothing is broken. Pin it on the Mystery Board: session 21 solves it.</p>
+<h2>Common mistakes</h2>
+<ul><li>A pie with many slices.</li><li>Labelling every mark, which rebuilds the table.</li><li>Accepting the first chart Show Me offers.</li><li>Leaving bars in alphabetical order.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>You put Sub-Category on Detail. What changes?</summary><p>One mark becomes 17. Nothing is printed and the axes stay the same.</p></details>
+<details><summary>"Do bigger discounts mean lower profit?" Which chart?</summary><p>A scatter. The question asks whether two things move together.</p></details>
+<details><summary>Why is a chart type grey in Show Me?</summary><p>The selected fields do not have what its recipe needs.</p></details></article></body></html>

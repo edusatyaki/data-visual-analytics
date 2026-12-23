@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="430" viewBox="0 0 1400 430" font-family="Inter, Helvetica, Arial, sans-serif">
+  <text x="30" y="50" font-size="34" font-weight="700" fill="#1A4072">=VLOOKUP("STU003", A:K, 6, FALSE)  counts to column 6</text>
+  <g font-size="30" text-anchor="middle">
+    <rect x="30" y="80" width="190" height="64" fill="#1A4072"/><text x="125" y="123" fill="#fff">A student_id</text>
+    <rect x="220" y="80" width="190" height="64" fill="#1A4072"/><text x="315" y="123" fill="#fff">D degree</text>
+    <rect x="410" y="80" width="250" height="64" fill="#1A4072"/><text x="535" y="123" fill="#fff">E graduation_year</text>
+    <rect x="660" y="80" width="190" height="64" fill="#1A4072"/><text x="755" y="123" fill="#fff">F gpa</text>
+    <text x="1000" y="123" fill="#1A4072" text-anchor="start">before the swap: column 6 is gpa, 3.07</text>
+    <rect x="30" y="230" width="190" height="64" fill="#1A4072"/><text x="125" y="273" fill="#fff">A student_id</text>
+    <rect x="220" y="230" width="190" height="64" fill="#1A4072"/><text x="315" y="273" fill="#fff">D degree</text>
+    <rect x="410" y="230" width="190" height="64" fill="#E07B00"/><text x="505" y="273" fill="#fff">E gpa</text>
+    <rect x="600" y="230" width="250" height="64" fill="#E07B00"/><text x="725" y="273" fill="#fff">F graduation_year</text>
+    <text x="1000" y="273" fill="#E07B00" text-anchor="start">after the swap: column 6 is 2024</text>
+  </g>
+  <text x="30" y="370" font-size="34" font-weight="700" fill="#1A4072">Same formula. No error. Wrong column.</text>
+</svg>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s05 Notes: Pivots, joins and measures across tables</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 5 · Spreadsheets · Notes</p><h1>Pivots, joins and measures across tables</h1><p class="sub">Summarise with pivot tables, count and list with array formulas, and join two tables without losing rows by accident.</p><h2>In short</h2>
+<p>A pivot answers one question for each layout. SUMPRODUCT and FILTER answer questions a pivot cannot. A merge joins two tables, and the join kind decides which rows survive. Predict the row count before you click.</p>
+<h2>Pivot tables</h2>
+<p>A pivot has four areas: Filters, Columns, Rows and Values. The same column can answer different questions depending on the Value Field Setting.</p>
+<p><code>placed</code> holds 1 for placed and 0 for not placed, so its <b>average is the placement rate</b>: 0.68, or 68.0%.</p>
+<div class="tw"><table><thead><tr><th>Degree</th><th>Students</th><th>Placed</th><th>Rate</th><th>Average offer</th></tr></thead><tbody><tr><td>B.Tech</td><td>200</td><td>134</td><td>67.0%</td><td>4,63,877</td></tr><tr><td>BBA</td><td>92</td><td>63</td><td>68.5%</td><td>4,47,079</td></tr><tr><td>MBA</td><td>100</td><td>73</td><td>73.0%</td><td>5,22,945</td></tr><tr><td>MCA</td><td>108</td><td>70</td><td>64.8%</td><td>5,17,324</td></tr><tr><td>All</td><td>500</td><td>340</td><td>68.0%</td><td>4,84,500</td></tr></tbody></table></div>
+<p><b>Show Values As</b> changes the meaning again: percent of column total, or a running total (80, 200, 340 by year).</p>
+<p><b>Calculated fields</b> add first and divide after. <code>offer_amount / placed</code> for B.Tech gives 4,50,030 while the Average gives 4,63,877. The field divides by every placed student, and the Average skips blank offers.</p>
+<h2>Array formulas</h2>
+<p>SUMPRODUCT multiplies TRUE and FALSE as 1 and 0, then adds the results.</p>
+<pre><code>=SUMPRODUCT((tblClean[sector]="IT")*(tblClean[referral]="Yes")*(tblClean[placed]=1))   30
+=SUMPRODUCT(--(tblClean[mock_score]&gt;tblClean[aptitude_score]))                         155</code></pre>
+<p>COUNTIFS can do the first one. It cannot do the second, because it cannot compare two columns row by row.</p>
+<div class="tw"><table><thead><tr><th>Function</th><th>Gives you</th></tr></thead><tbody><tr><td><code>=FILTER(range, condition, &quot;no one&quot;)</code></td><td>the matching rows</td></tr><tr><td><code>=UNIQUE(range)</code></td><td>each value once</td></tr><tr><td><code>=SORT(array, col, -1)</code></td><td>sorted, largest first</td></tr></tbody></table></div>
+<p>One formula fills many cells. This is called a spill. <code>#SPILL!</code> means a cell in the way is not empty.</p>
+<h2>Do referrals raise offers?</h2>
+<p>Across all students, yes. Split by sector, the story changes: IT shows no lift (1.00x), while Finance and Consulting show about 20% more. The Consulting result rests on 9 and 18 offers, which is very few.</p>
+<blockquote><p>An aggregate that looks decisive can dissolve when you segment it. A pivot shows an association, not a cause.</p></blockquote>
+<h2>Merging two tables</h2>
+<p>CampusHire has 500 students and Company_lookup has 15 companies. The key is <code>company</code> on one side and <code>company_name</code> on the other.</p>
+<div class="tw"><table><thead><tr><th>Join kind</th><th>Keeps</th><th>Rows here</th></tr></thead><tbody><tr><td>Left Outer</td><td>every row on the left; no match gives null</td><td>500</td></tr><tr><td>Inner</td><td>only rows with a match on both sides</td><td>288</td></tr><tr><td>Left Anti</td><td>left rows with no match</td><td>212</td></tr></tbody></table></div>
+<p>The 212 lost students are 160 Not Placed, 38 at Bosch, 8 at Tech Mahindra and 6 with company Unknown. Before you choose Inner, ask which rows it would drop.</p>
+<p>Power Query matches keys exactly, so letter case and spaces both count.</p>
+<h2>Merge or relationship</h2>
+<p>A merge copies columns into one wide table. A relationship keeps the two tables apart and links them. Relationships, Power Pivot and DAX measures are Windows only. On a Mac, use AVERAGEIFS or a pivot on the merged query.</p>
+<pre><code>CALCULATE( AVERAGE(tblRaw[days_to_offer]), tblRaw[days_to_offer] &gt; 0 )</code></pre>
+<p>CALCULATE changes the filter first and averages after, so the impossible -5 and -12 days never enter. The Mac version is <code>=AVERAGEIFS(tblRaw[days_to_offer], tblRaw[sector], A2, tblRaw[days_to_offer], &quot;&gt;0&quot;)</code>. IT has the fastest hiring cycle, at 38.7 days.</p>
+<h2>Common mistakes</h2>
+<ul><li>Choosing Inner without a prediction, then reporting on 288 students as if they were all 500.</li><li>Using "Removed Top Rows (2)" for junk rows. Next week there may be 3. Promote headers and filter out empty rows instead.</li><li>Trusting an average without its count. Gurugram leads on average offer with only 12 students.</li><li>Forgetting to refresh a pivot after the data changes.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Why is the average of <code>placed</code> the placement rate?</summary><p>It is a column of 1s and 0s. The sum counts the placed students, and dividing by the number of rows gives the share.</p></details>
+<details><summary>KPMG is in the lookup but no student works there. Does it appear after a Left Outer merge from students?</summary><p>No. Left Outer keeps every student, not every company.</p></details>
+<details><summary>What does <code>*</code> do between two conditions in SUMPRODUCT?</summary><p>It means AND. The product is 1 only when both conditions are TRUE.</p></details></article></body></html>

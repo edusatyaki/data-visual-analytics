@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s07 Notes: What could happen: forecasting and what-if</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 7 · Spreadsheets · Notes</p><h1>What could happen: forecasting and what-if</h1><p class="sub">Build a model with inputs you can defend, forecast from enough history, and use Goal Seek, data tables and scenarios to plan.</p><h2>In short</h2>
+<p>The placement cell needs Rs 1.5 Cr in fees and the model shows Rs 1,31,78,400. You learn how to defend each input, when a forecast can be trusted, and four tools for asking "what if?".</p>
+<h2>Three kinds of numbers</h2>
+<div class="tw"><table><thead><tr><th>Kind</th><th>Meaning</th><th>In this model</th></tr></thead><tbody><tr><td>Input</td><td>you choose it, and it can be wrong</td><td>500 students, 68% placed, Rs 4,84,500 package, 8% fee</td></tr><tr><td>Output</td><td>a formula</td><td>revenue, shortfall</td></tr><tr><td>Target</td><td>set from outside</td><td>Rs 1.5 Cr</td></tr></tbody></table></div>
+<p><code>Revenue = students × placement rate × average package × fee</code></p>
+<p><b>The assumption rule.</b> "I used 75% because it seems about right" is a guess. "I used 72% because it is the mean of the three yearly rates" is a defended input.</p>
+<p><b>One number, one cell.</b> If 0.08 is typed inside twelve formulas, changing the fee cell does nothing. Keep each input in its own labelled cell and let formulas point to it.</p>
+<p>Today's rate is 68%, but the mean of the three yearly rates is 72.2% (80.0%, 80.0%, 56.7%). The 2025 batch is not finished, and it is also the largest.</p>
+<h2>Forecasting</h2>
+<p><code>=FORECAST.LINEAR(x, known_y, known_x)</code> extends a straight line. On three yearly points it gives 48.9% for 2026. The arithmetic is right, but the forecast is not useful: there are only three points and one is an unfinished year.</p>
+<p>With 48 months of sales there is real history. <b>Backtest</b> it: forecast 2022 from 2019 to 2021 and compare with what happened. The straight line gets the year nearly right and the months wrong, because the highs and lows cancel over twelve months.</p>
+<p><b>Forecast Sheet</b> (FORECAST.ETS) adds the repeating yearly pattern and an interval. The interval widens to the right: the further ahead, the less certain. Report a range, not one number.</p>
+<h2>Four what-if tools</h2>
+<div class="tw"><table><thead><tr><th>Tool</th><th>Question</th><th>Result here</th></tr></thead><tbody><tr><td>Goal Seek</td><td>what must this one input be?</td><td>rate 77.4%, or package Rs 5,51,471</td></tr><tr><td>One-variable data table</td><td>what happens as one input changes?</td><td>revenue for each fee</td></tr><tr><td>Two-variable data table</td><td>what does the whole map look like?</td><td>25 of 48 cells reach the target</td></tr><tr><td>Scenario Manager</td><td>what do our named cases give?</td><td>three columns side by side</td></tr></tbody></table></div>
+<p><b>Goal Seek</b> needs a cell with a formula, a typed target number, and one changing cell that holds a typed number. It overwrites that cell, so retype the old value afterwards.</p>
+<p>The rate of 77.4% means 387 placements, 47 more than today. That number is where the analysis starts. What must be true for 47 more placements to happen? If the package average wrongly includes zeros (4,75,950), the answer becomes 54. Goal Seek trusts whatever inputs you give it.</p>
+<p><b>Data table.</b> Put <code>=B11</code> in the corner, one input across and one down. Moving one step from today:</p>
+<div class="tw"><table><thead><tr><th>Change</th><th>Revenue</th><th>Reaches Rs 1.5 Cr?</th></tr></thead><tbody><tr><td>Rate up 5 points</td><td>1,41,47,400</td><td>no</td></tr><tr><td>Package up Rs 0.5 lakh</td><td>1,45,38,400</td><td>no</td></tr><tr><td>Both</td><td>1,56,07,400</td><td>yes</td></tr></tbody></table></div>
+<p><b>Scenarios.</b></p>
+<div class="tw"><table><thead><tr><th></th><th>Conservative</th><th>Realistic</th><th>Optimistic</th></tr></thead><tbody><tr><td>Rate</td><td>60%</td><td>72%</td><td>82%</td></tr><tr><td>Package</td><td>4,00,000</td><td>4,84,500</td><td>5,50,000</td></tr><tr><td>Revenue</td><td>96,00,000</td><td>1,39,53,600</td><td>1,80,40,000</td></tr><tr><td>Against target</td><td>short 54,00,000</td><td>short 10,46,400</td><td>above 30,40,000</td></tr></tbody></table></div>
+<blockquote><p>The range is the analysis. A single case is a pitch. Show all three with the reason behind each number.</p></blockquote>
+<h2>What a spreadsheet cannot do well</h2>
+<p>It slows down on large files, it stops at 1,048,576 rows, it does not repeat clicks on a new file, and it cannot say whether a difference is real or luck. Python takes over from the next session.</p>
+<h2>Common mistakes</h2>
+<ul><li>Typing a number inside a formula.</li><li>Forecasting from three points.</li><li>Answering "it depends" when the board needs a recommendation.</li><li>Leaving Goal Seek's answer in the input cell.</li><li>Reading an old scenario summary. It is static, so run it again after a change.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>A colleague says "our goal is 47 more placements". What is wrong?</summary><p>47 is the result of one set of assumptions. Against a 72% base it is 27.</p></details>
+<details><summary>Why must the corner of a data table hold <code>=B11</code>?</summary><p>It tells the table which formula to run for every pair of inputs.</p></details>
+<details><summary>Why did the straight line get the 2022 total nearly right and the months wrong?</summary><p>A line has no yearly wave. Over twelve months the highs and lows cancel out.</p></details></article></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s10 Notes: One variable at a time</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 10 · Python · Notes</p><h1>One variable at a time</h1><p class="sub">Describe one column well, with the right average, its shape and spread, its outliers and bins that mean something.</p><h2>In short</h2>
+<p>The report says average delivery time is 44 minutes. The typical order takes 35. Both numbers are correct, and they answer different questions. This session is about choosing the number, showing the shape and deciding what to do with unusual values.</p>
+<p>Each number throws something away. Anscombe's four datasets share the same mean, spread and correlation, yet they look completely different when drawn.</p>
+<h2>NumPy under pandas</h2>
+<p>NumPy runs one compiled operation over a whole column. In the demo it added two million bills about 145 times faster than a Python loop. So don't loop over rows to get a statistic.</p>
+<div class="tw"><table><thead><tr><th>Call</th><th>Gives</th></tr></thead><tbody><tr><td><code>np.mean(a)</code>, <code>np.median(a)</code></td><td>centre</td></tr><tr><td><code>np.percentile(a, [25, 50, 75])</code></td><td>quartiles</td></tr><tr><td><code>s.quantile(0.95)</code></td><td>95th percentile</td></tr><tr><td><code>np.where(cond, &#x27;High&#x27;, &#x27;Low&#x27;)</code></td><td>a new column from a condition</td></tr></tbody></table></div>
+<p><b>Missing values.</b> On an array holding NaN, <code>np.median</code> returns <code>nan</code>. pandas methods skip missing values. Use <code>dropna()</code> first and say so.</p>
+<p><b>Standard deviation.</b> <code>np.std</code> divides by n and pandas <code>.std()</code> divides by n minus 1: 82.4 against 82.8 here. Say which one you used.</p>
+<h2>Mean, median or 95th percentile</h2>
+<p>For the 97 delivery orders:</p>
+<div class="tw"><table><thead><tr><th>Number</th><th>Value</th><th>Question it answers</th></tr></thead><tbody><tr><td>Median</td><td>35.0</td><td>How long does the typical customer wait?</td></tr><tr><td>Mean</td><td>44.3</td><td>What is total time divided by orders?</td></tr><tr><td>Mean without the 847</td><td>35.9</td><td>How much does one order move the mean?</td></tr><tr><td>95th percentile</td><td>53.4</td><td>How bad is it for the slowest 5 in 100?</td></tr></tbody></table></div>
+<blockquote><p>The mean is accurate. The median is typical. The 95th percentile is where the pain lives.</p></blockquote>
+<p>Ask who benefits. A company that reports only the median looks faster. Show the number and add a footnote.</p>
+<h2>Shape</h2>
+<ul><li><b>Symmetric:</b> the mean is about the same as the median.</li><li><b>Right-skewed:</b> a long tail on the right pulls the mean above the median. Delivery times and bills both look like this.</li><li><b>Left-skewed:</b> the mean is below the median.</li></ul>
+<h2>Spread and outliers</h2>
+<p>IQR = Q3 - Q1. For delivery times Q1 is 29, Q3 is 42 and the IQR is 13.</p>
+<pre><code>lower = Q1 - 1.5 × IQR = 29 - 19.5 = 9.5
+upper = Q3 + 1.5 × IQR = 42 + 19.5 = 61.5</code></pre>
+<p>Two orders fall outside: 62 and 847. The rule finds unusual values, and a person decides what they are. The 62 is a real slow order. The 847 is 14 hours, which looks like a recording error. For bills the rule flags seven orders between Rs 1,380 and Rs 1,600, and all seven are real.</p>
+<p>Choose one action and write the reason: keep, remove, or report both ways (44.3 with, 35.7 without the two outliers).</p>
+<h2>A statistic describes the rows you have</h2>
+<p>Averages of 5 random bills ranged from Rs 490 to 706. Averages of 40 ranged from Rs 618 to 666. Small groups move a lot. A group with fewer than about 20 to 30 rows deserves a note, not a conclusion. That is why a 5.0 from 2 ratings means little.</p>
+<h2>Binning</h2>
+<div class="tw"><table><thead><tr><th></th><th>pd.cut</th><th>pd.qcut</th></tr></thead><tbody><tr><td>Who picks the edges</td><td>you</td><td>the data</td></tr><tr><td>Group sizes</td><td>unequal</td><td>nearly equal</td></tr><tr><td>Use it when</td><td>an edge has a meaning, such as a promise</td><td>you want equal groups, such as the slowest quarter</td></tr></tbody></table></div>
+<pre><code>pd.cut(delivery, bins=[0, 20, 40, 60, np.inf], right=False)</code></pre>
+<p>With a top edge of 200, the 847 falls outside and silently becomes NaN. Use <code>np.inf</code>, then check <code>bands.isna().sum()</code>. With <code>right=False</code>, an order of exactly 40 goes into the 40 to 59 band.</p>
+<h2>Common mistakes</h2>
+<ul><li>Deleting outliers because a rule flagged them.</li><li>Reporting a mean without saying that one value moves it.</li><li>Binning without checking for rows left out.</li><li>Mixing up equal width and equal count.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>The mean is 44.3 and the median 35.0. What does the gap tell you?</summary><p>A few very long deliveries pull the mean up. The data is right-skewed.</p></details>
+<details><summary>Q1 is 29 and Q3 is 42. What are the fences?</summary><p>The IQR is 13, so the fences are 9.5 and 61.5.</p></details>
+<details><summary>You want the slowest quarter of orders. pd.cut or pd.qcut?</summary><p>pd.qcut with q=4. The data chooses the edges.</p></details></article></body></html>

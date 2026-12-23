@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s21 Notes: Tableau episode 5: the impossible column</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 21 · Tableau · Notes</p><h1>Tableau episode 5: the impossible column</h1><p class="sub">Use level of detail expressions to calculate at a grain you choose, and use the order of operations to explain numbers that ignore a filter.</p><h2>In short</h2>
+<p>Priya wants each state's sales next to its region's total. The view has one grain and her question needs two. A <b>level of detail (LOD)</b> expression calculates at a grain you name, whatever the view shows.</p>
+<h2>The grain of a view</h2>
+<p>The dimensions in the view set its grain. With Region on Rows, SUM(Sales) is per region. Add State and it is per state. Region by Category gives 12 marks on Superstore, and Region by State gives 49.</p>
+<h2>Say the sentence first</h2>
+<blockquote><p>"For each Region: the sum of Sales. Ignore whatever else is in the view."</p></blockquote>
+<pre><code>{ FIXED [Region] : SUM([Sales]) }</code></pre>
+<p>If you cannot say the sentence, you cannot write the expression.</p>
+<p>FIXED works like a stamp: one value, calculated once and pressed onto every row. The West total is 725,458 on every West row.</p>
+<h2>Next to an aggregate, wrap it</h2>
+<pre><code>SUM([Sales]) / { FIXED [Region] : SUM([Sales]) }        // error
+SUM([Sales]) / MAX({ FIXED [Region] : SUM([Sales]) })   // California 63.1%</code></pre>
+<p>The LOD is a value on every row, so it cannot sit beside an aggregate on its own. This course uses MAX: "pick the one value".</p>
+<p>An empty FIXED, <code>{ FIXED : SUM([Sales]) }</code>, means the whole table: 2,297,201.</p>
+<h2>The family</h2>
+<div class="tw"><table><thead><tr><th>Keyword</th><th>Grain</th><th>Say it as</th><th>Good for</th></tr></thead><tbody><tr><td>FIXED</td><td>independent of the view</td><td>for each X, regardless of the view</td><td>benchmarks, denominators</td></tr><tr><td>INCLUDE</td><td>finer</td><td>also per X, then roll up</td><td>averages per customer or order</td></tr><tr><td>EXCLUDE</td><td>coarser</td><td>pretend X is not here</td><td>comparing with the overall figure</td></tr></tbody></table></div>
+<p><b>INCLUDE has two aggregations.</b> <code>AVG({ INCLUDE [Customer Name] : SUM([Sales]) })</code> first totals each customer and then averages those totals. The West gives 1,057.52. Swap the outer AVG for MIN and you get 2.03, and for MAX you get 14,345.28.</p>
+<p><b>EXCLUDE</b> on a month-by-region view gives every region the whole month. In November 2022 the total is 118,448, and the East is 38.5% of it.</p>
+<h2>Table calculation or LOD?</h2>
+<p>Click West on a chart of state shares.</p>
+<div class="tw"><table><thead><tr><th></th><th>California after the click</th></tr></thead><tbody><tr><td>Percent of total (table calculation)</td><td>63.1%, the share of the West</td></tr><tr><td>FIXED national total</td><td>19.9%, the share of the country</td></tr></tbody></table></div>
+<p>Neither is wrong. They answer different questions.</p>
+<h2>The order of operations</h2>
+<ol><li>Extract and data source filters</li><li>Context filters</li><li>Top N filters and FIXED</li><li>Dimension filters</li><li>INCLUDE and EXCLUDE</li><li>Measure filters</li><li>Table calculations</li></ol>
+<p><b>Case 1, solved.</b> The Top 10 was chosen from the whole country (step 3), and the West filter came later (step 4). Eight of those ten had bought something in the West.</p>
+<p><b>A number that ignores your filter.</b> Filter to Technology and California's share drops to 21.95%. The top of the fraction shrank and the FIXED bottom did not. Right-click the filter and choose <b>Add to Context</b>. It now runs at step 2, and the share is 63.20%.</p>
+<h2>Common mistakes</h2>
+<ul><li>Writing syntax before saying the sentence.</li><li>Forgetting to wrap an LOD beside an aggregate.</li><li>Choosing EXCLUDE when the number must survive a filter. That needs FIXED.</li><li>Using an LOD for a rank or a running total. Those are table calculations.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Average sales per customer, shown by segment. Which keyword?</summary><p>INCLUDE. Total per customer first, then average.</p></details>
+<details><summary>A FIXED share ignores the Category filter. What do you do?</summary><p>Add the Category filter to context, so that it runs before FIXED.</p></details>
+<details><summary>Why did the West top ten show only eight names?</summary><p>The top ten were chosen nationally before the West filter ran.</p></details></article></body></html>

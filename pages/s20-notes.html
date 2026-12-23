@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>s20 Notes: Tableau episode 4: the metric that did not exist</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a href="#" onclick="print();return false">Print or save as PDF</a></div><article class="page notes"><p class="kicker">Session 20 · Tableau · Notes</p><h1>Tableau episode 4: the metric that did not exist</h1><p class="sub">Write calculated fields that give the right ratio, build fields the data does not have, and use table calculations without being fooled by the view.</p><h2>In short</h2>
+<p>Two people built "Profit Ratio" and got 12.0% and 12.5% from the same data. Both formulas are legal. Only one answers the business question. This session is about knowing <b>where</b> a formula is calculated.</p>
+<h2>Row-level or aggregate</h2>
+<div class="tw"><table><thead><tr><th></th><th>Row-level</th><th>Aggregate</th></tr></thead><tbody><tr><td>Formula</td><td><code>[Profit] / [Sales]</code></td><td><code>SUM([Profit]) / SUM([Sales])</code></td></tr><tr><td>Calculated</td><td>on every row, before the view adds up</td><td>after the view adds up</td></tr><tr><td>Pill</td><td><code>SUM(Row Ratio)</code></td><td><code>AGG(Profit Ratio)</code></td></tr></tbody></table></div>
+<p>Two orders show why it matters. Order A sells $100 with $50 profit. Order B sells $900 with none.</p>
+<ul><li>Average of the ratios: (50% + 0%) ÷ 2 = 25%</li><li>Ratio of the sums: $50 ÷ $1,000 = 5%</li></ul>
+<blockquote><p>Averages of ratios lie. Ratios of sums testify.</p></blockquote>
+<p>In the Central region the two formulas do not even agree on the sign: 7.9% against -10.4%.</p>
+<h2>Fields the data forgot</h2>
+<p><b>Logic.</b> <code>ELSEIF</code> is one word, and every <code>IF</code> closes with <code>END</code>.</p>
+<pre><code>IF [Profit] &gt; 0 THEN "Profitable"
+ELSEIF [Profit] = 0 THEN "Break Even"
+ELSE "Loss"
+END</code></pre>
+<p><b>Text</b></p>
+<div class="tw"><table><thead><tr><th>Formula</th><th>Result</th></tr></thead><tbody><tr><td><code>SPLIT(&quot;US-2019-103800&quot;, &quot;-&quot;, 2)</code></td><td>2019</td></tr><tr><td><code>CONTAINS([Product Name], &quot;Chair&quot;)</code></td><td>TRUE or FALSE</td></tr><tr><td><code>LOWER(TRIM([Industry]))</code></td><td>one clean spelling</td></tr></tbody></table></div>
+<p><b>Dates</b></p>
+<ul><li><code>DATEDIFF(&#x27;day&#x27;, [Order Date], [Ship Date])</code> gives the gap in days.</li><li><code>DATETRUNC(&#x27;month&#x27;, [Order Date])</code> moves every date to the first of its month.</li></ul>
+<p>Test a new field before you use it. Shipping days should never be negative, so check the minimum first. Then the claim "West orders ship slowly" can be tested: West averages 3.93 days and is the second fastest region.</p>
+<h2>Table calculations</h2>
+<p>These calculate on the <b>view</b> and not on the data. If the view changes, so do the numbers. The pill shows a triangle.</p>
+<div class="tw"><table><thead><tr><th>Calculation</th><th>Question</th></tr></thead><tbody><tr><td>Running total</td><td>How much so far?</td></tr><tr><td>Percent of total</td><td>What share of what is visible?</td></tr><tr><td>Moving average</td><td>What is the trend without the spikes?</td></tr><tr><td>Rank</td><td>Which position?</td></tr></tbody></table></div>
+<p>Check one value by hand each time. January 43,971 plus February 20,301 gives 64,273 after rounding.</p>
+<p><b>Direction and restart.</b> Addressing is the direction the calculation moves in. Partitioning is where it starts again. In Compute Using, the fields you tick are addressing and the ones you leave out are partitions.</p>
+<p><b>LOOKUP</b> reads a neighbouring cell. <code>-1</code> is the previous one.</p>
+<pre><code>(SUM([Sales]) - LOOKUP(SUM([Sales]), -1))
+  / LOOKUP(SUM([Sales]), -1)</code></pre>
+<p>The first month is Null, because nothing comes before it. If you filter to 2022, January 2022 becomes Null too: the filter removed December 2021 first.</p>
+<h2>Which tool?</h2>
+<p>Ask one question: <b>does the number depend on the layout of the chart?</b> If yes, use a table calculation (running total, rank). If no, use a calculated field (loss flag, clean label, shipping days).</p>
+<h2>Common mistakes</h2>
+<ul><li>Leaving a row ratio on SUM. The cell shows about 120,242%.</li><li>Mixing <code>[Profit]</code> and <code>SUM([Sales])</code> in one formula.</li><li>Dividing by a discount of 0, which gives Null on 4,798 rows.</li><li>Trusting a triangle pill that you have not checked.</li></ul>
+<h2>Check yourself</h2>
+<details><summary>Your pill reads SUM(Profit Ratio). What does it tell you?</summary><p>The ratio was calculated on each row and then added up. You want AGG.</p></details>
+<details><summary>You filter out Furniture. What happens to percent of total?</summary><p>The rest re-totals to 100%, because the view is the denominator.</p></details>
+<details><summary>Why is the first month-over-month value Null?</summary><p>There is no earlier month to compare with.</p></details></article></body></html>
