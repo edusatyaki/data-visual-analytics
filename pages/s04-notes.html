@@ -20,7 +20,7 @@
 =AVERAGEIFS(offer_amount, sector, "IT", offer_amount, "&gt;0")   5,14,000</code></pre>
 <p>Filtering to Placed does not help, because all six zeros are on Placed rows.</p>
 <h2>Lookups</h2>
-<div class="tw"><table><thead><tr><th>Tool</th><th>How it finds the answer</th><th>Weak point</th></tr></thead><tbody><tr><td>VLOOKUP</td><td>searches the first column, then counts across</td><td>breaks silently when columns move; searches only to the right</td></tr><tr><td>HLOOKUP</td><td>the same idea by rows</td><td>breaks when rows are sorted</td></tr><tr><td>INDEX + MATCH</td><td>MATCH finds the row, INDEX reads the column you point at</td><td>two functions to write</td></tr><tr><td>XLOOKUP</td><td>does both, with its own "not found" text</td><td>Excel 365 only</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Tool</th><th>How it finds the answer</th><th>Weak point</th></tr></thead><tbody><tr><td>VLOOKUP</td><td>searches the first column, then counts across</td><td>breaks silently when columns move; searches only to the right</td></tr><tr><td>HLOOKUP</td><td>the same idea by rows</td><td>breaks when rows are sorted</td></tr><tr><td>INDEX + MATCH</td><td>MATCH finds the row, INDEX reads the column you point at</td><td>two functions to write</td></tr><tr><td>XLOOKUP</td><td>does both, with its own "not found" text</td><td>Excel 2021 or newer, Google Sheets</td></tr></tbody></table></div>
 <p>When the gpa column was moved, <code>VLOOKUP(..., 6, FALSE)</code> returned 2024, the graduation year, with no error. These survive the move:</p>
 <pre><code>=INDEX(Raw_copy!E:E, MATCH($B$2, Raw_copy!A:A, 0))
 =XLOOKUP($B$2, Raw_copy!A:A, Raw_copy!E:E, "No such student")</code></pre>
