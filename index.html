@@ -97,15 +97,16 @@ iframe.sheet{background:#e9eef5}
 </main>
 <script>
 const all=[...document.querySelectorAll('a.s')],lens=[...document.querySelectorAll('.len button')],lists=[...document.querySelectorAll('nav>div')],tabs=[...document.querySelectorAll('.tabs button')],modes=tabs.map(t=>t.dataset.m);
-const only1=['plan','lab','labteacher'];
+/* the 1-hour section has lab sheets, the 1.5-hour section has worksheets */
+const only1=['plan','lab','labteacher'],hid=m=>set==='h'?m==='sheet':only1.includes(m);
 let mode='slides',at=null,set='s',items=[];
-function use(s){set=s;items=all.filter(a=>a.dataset.id[0]===s);lens.forEach(b=>{const on=b.dataset.set===s;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});lists.forEach(d=>d.hidden=d.dataset.set!==s);tabs.forEach(t=>{if(only1.includes(t.dataset.m))t.hidden=s!=='h'});ol.textContent=s==='h'?'Detailed 1-hour plan':'Course outline'}
-/* the 1-hour lectures share worksheets and notes with the long ones */
-const src=(a,n)=>{if(a.dataset.url)return a.dataset.url;const id=a.dataset.id,L=a.dataset.long||id;return mode==='slides'?(a.dataset.long?`short/${id}.html#/${n||1}`:`decks/${id}/index.html#/${n||1}`):mode==='sheet'?`decks/${L}/worksheet.pdf`:`pages/${mode==='notes'?L:id}-${mode}.html`};
+function use(s){set=s;items=all.filter(a=>a.dataset.id[0]===s);lens.forEach(b=>{const on=b.dataset.set===s;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});lists.forEach(d=>d.hidden=d.dataset.set!==s);tabs.forEach(t=>t.hidden=hid(t.dataset.m));ol.textContent=s==='h'?'Detailed 1-hour plan':'Course outline'}
+/* the 1-hour lectures share the notes with the long ones */
+const src=(a,n)=>{if(a.dataset.url)return a.dataset.url;const id=a.dataset.id,L=a.dataset.long||id;return mode==='slides'?(a.dataset.long?`short/${id}.html#/${n||1}`:`decks/${id}/index.html#/${n||1}`):mode==='sheet'?`decks/${id}/worksheet.pdf`:`pages/${mode==='notes'?L:id}-${mode}.html`};
 function paint(url,title,hash){if(view.getAttribute('src')!==url)view.src=url;view.className=mode==='slides'&&at?'':'sheet';open.href=url;cur.textContent=title;history.replaceState(null,'','#'+hash);
 all.forEach(x=>x.classList.toggle('on',x===at));tabs.forEach(t=>t.classList.toggle('on',!!at&&t.dataset.m===mode));ol.classList.toggle('on',!at)}
-function show(a,m,n){if(!a)return;if(m)mode=m;use(a.dataset.id[0]);if(a.dataset.url||only1.includes(mode)&&set!=='h')mode='slides';at=a;tabs.forEach(t=>t.hidden=t.dataset.m!=='slides'&&!!a.dataset.url||only1.includes(t.dataset.m)&&set!=='h');const id=a.dataset.id;paint(src(a,n),a.querySelector('b').textContent+'  '+a.querySelector('span').textContent,id+(mode==='slides'?(n?'-'+n:''):'-'+mode));a.scrollIntoView({block:'nearest'});view.focus()}
-function outline(){at=null;use(set);tabs.forEach(t=>{if(!only1.includes(t.dataset.m))t.hidden=false});set==='h'?paint('plan-1hour.html','Detailed 1-hour plan','plan'):paint('outline.html','Course outline','outline')}
+function show(a,m,n){if(!a)return;if(m)mode=m;use(a.dataset.id[0]);if(mode==='sheet'&&set==='h')mode='lab';if(a.dataset.url||hid(mode))mode='slides';at=a;tabs.forEach(t=>t.hidden=t.dataset.m!=='slides'&&!!a.dataset.url||hid(t.dataset.m));const id=a.dataset.id;paint(src(a,n),a.querySelector('b').textContent+'  '+a.querySelector('span').textContent,id+(mode==='slides'?(n?'-'+n:''):'-'+mode));a.scrollIntoView({block:'nearest'});view.focus()}
+function outline(){at=null;use(set);set==='h'?paint('plan-1hour.html','Detailed 1-hour plan','plan'):paint('outline.html','Course outline','outline')}
 lens.forEach(b=>b.onclick=()=>{const s=b.dataset.set;if(s===set)return;const no=at&&at.dataset.id.slice(1);use(s);filter();const a=items.find(x=>x.dataset.id.slice(1)===no);a?show(a,mode):outline()});
 tabs.forEach(t=>t.onclick=()=>show(at||items[0],t.dataset.m));ol.onclick=outline;
 all.forEach(a=>a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();show(a)});
