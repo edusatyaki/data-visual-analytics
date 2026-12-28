@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Lab 12: One row for each order</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a class="alt btn" href="../labs.html">All 13 projects</a><a href="../labs/pdf/Lab_12.pdf" download>Download PDF</a></div><article class="page notes lab"><p class="kicker">Lab 12 · after Lecture 12 · 30 minutes</p><h1>One row for each order</h1><p class="sub">Olist is a Brazilian marketplace with real, anonymous orders. Its data sits in separate tables. Leadership believes that late deliveries hurt the reviews. Build one table with one row for each order, and test the belief.</p><div class="lf"><div><span>Project 7 of 13</span><b>E-commerce Business</b></div><div><span>Part 1 of 2</span><b class="ln"><a href="../index.html#h12-lab" target="_top" class=on>Lab 12</a> <a href="../index.html#h21-lab" target="_top">Lab 21</a></b></div><div><span>Tool</span><b>Python (pandas)</b></div><div><span>Finished after this lab</span><b>5 of 13 projects</b></div></div><div class="two"><section><h2>What you will achieve</h2><ul><li>Bring four tables together without creating extra rows</li><li>Turn an idea into a new column and test it</li><li>Check group sizes before naming a state</li></ul></section><section><h2>What you hand in</h2><ul><li>Lab12_Olist.ipynb</li><li>order_summary.csv, which you need again in Labs 21 and 22</li></ul></section></div><h2>Get the data</h2><p>The code in step 1 reads the file from the web. Download it only if your notebook has no internet.</p><table class="get"><tbody><tr><td><code>olist_orders_dataset.csv</code><small>99,441 orders with their dates</small><small class="fold">07_Ecommerce_Business_SQL</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/07_Ecommerce_Business_SQL/data/olist_orders_dataset.csv" data-name="olist_orders_dataset.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/07_Ecommerce_Business_SQL/data/olist_orders_dataset.csv" target="_blank" rel="noopener">Download</a></td></tr><tr><td><code>olist_order_items_dataset.csv</code><small>112,650 items with price and freight</small><small class="fold">07_Ecommerce_Business_SQL</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/07_Ecommerce_Business_SQL/data/olist_order_items_dataset.csv" data-name="olist_order_items_dataset.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/07_Ecommerce_Business_SQL/data/olist_order_items_dataset.csv" target="_blank" rel="noopener">Download</a></td></tr><tr><td><code>olist_order_reviews_dataset.csv</code><small>99,225 reviews, 1 to 5 stars</small><small class="fold">07_Ecommerce_Business_SQL</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/07_Ecommerce_Business_SQL/data/olist_order_reviews_dataset.csv" data-name="olist_order_reviews_dataset.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/07_Ecommerce_Business_SQL/data/olist_order_reviews_dataset.csv" target="_blank" rel="noopener">Download</a></td></tr><tr><td><code>olist_customers_dataset.csv</code><small>99,441 customer records with the state</small><small class="fold">07_Ecommerce_Business_SQL</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/07_Ecommerce_Business_SQL/data/olist_customers_dataset.csv" data-name="olist_customers_dataset.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/07_Ecommerce_Business_SQL/data/olist_customers_dataset.csv" target="_blank" rel="noopener">Download</a></td></tr></tbody></table><h2>Your 30 minutes</h2><div class="plan"><div style=flex:5><b>5 min</b>Load the four tables</div><div style=flex:4><b>4 min</b>See the trap</div><div style=flex:9><b>9 min</b>Squeeze first, then join</div><div style=flex:8><b>8 min</b>Test the belief</div><div style=flex:4><b>4 min</b>Save the table</div></div><section class="stp"><h2><i>1</i>Load the four tables<b>5 min</b></h2><pre><code>import pandas as pd
+
+REPO = "https://raw.githubusercontent.com/edusatyaki/"
+D = REPO + "DataAnalyticsProjrectIdeas/main/07_Ecommerce_Business_SQL/data/"
+bought = "order_purchase_timestamp"
+arrived = "order_delivered_customer_date"
+promised = "order_estimated_delivery_date"
+
+orders = pd.read_csv(D + "olist_orders_dataset.csv",
+                     parse_dates=[bought, arrived, promised])
+items = pd.read_csv(D + "olist_order_items_dataset.csv")
+reviews = pd.read_csv(D + "olist_order_reviews_dataset.csv")
+customers = pd.read_csv(D + "olist_customers_dataset.csv")</code></pre>
+<ol><li>While it loads, write down what one row means in each table.</li></ol></section><section class="stp"><h2><i>2</i>See the trap<b>4 min</b></h2><p><code>merge</code> is the join from lecture 5, written in pandas. Guess the number of rows, then run it:</p>
+<pre><code>len(orders.merge(items, on="order_id", how="left"))</code></pre>
+<ol><li>There are 99,441 orders. Why does the result have more rows? What would happen to a count of orders?</li></ol>
+<blockquote><p>Check: 113,425 rows.</p></blockquote></section><section class="stp"><h2><i>3</i>Squeeze first, then join<b>9 min</b></h2><p>Make each table one row for each order <b>before</b> you join it.</p>
+<pre><code>money = items.groupby("order_id").agg(
+    revenue=("price", "sum"),
+    freight=("freight_value", "sum"),
+    items=("price", "size")).reset_index()
+
+stars = reviews.groupby("order_id")["review_score"].mean().reset_index()
+who = customers[["customer_id", "customer_unique_id", "customer_state"]]
+
+s = (orders.merge(who, on="customer_id", how="left")
+           .merge(money, on="order_id", how="left")
+           .merge(stars, on="order_id", how="left"))
+print(len(s), s["revenue"].sum())</code></pre>
+<blockquote><p>Check: 99,441 rows and a revenue of about 13.59 million reais. If you have more rows, one table was not squeezed.</p></blockquote></section><section class="stp"><h2><i>4</i>Test the belief<b>8 min</b></h2><p>First the new columns. An order is late when it arrives after the promised day.</p>
+<pre><code>s["delivery_days"] = (s[arrived] - s[bought]).dt.days
+s["late"] = (s[arrived].dt.normalize() &gt; s[promised]).astype(int)
+
+d = s[(s["order_status"] == "delivered") &amp; s[arrived].notna()]
+print(d["late"].mean())
+d.groupby("late")["review_score"].agg(["mean", "count"])</code></pre>
+<ol><li>How many stars does a late order lose?</li><li>Now by state. Which state is latest <b>among states with at least 300 orders</b>?</li></ol>
+<pre><code>g = d.groupby("customer_state").agg(
+    late=("late", "mean"), days=("delivery_days", "mean"),
+    orders=("order_id", "size"))
+g[g["orders"] &gt;= 300].sort_values("late", ascending=False).head(5)</code></pre>
+<ol start="3"><li>Late orders get worse reviews. Is lateness the only possible reason? Name one more.</li></ol></section><section class="stp"><h2><i>5</i>Save the table<b>4 min</b></h2><pre><code>s["order_date"] = s[bought].dt.date
+done = s.index.isin(d.index)
+s["late"] = s["late"].where(done)
+s["delivery_days"] = s["delivery_days"].where(done)
+keep = ["order_id", "customer_unique_id", "customer_state", "order_status",
+        "order_date", "revenue", "freight", "items",
+        "delivery_days", "late", "review_score"]
+s[keep].to_csv("order_summary.csv", index=False)</code></pre>
+<ol><li><code>where(done)</code> empties <code>late</code> for orders that never arrived. Why is empty better than 0?</li><li>Download <code>order_summary.csv</code> and keep it for Lab 21.</li></ol></section><div class="nxt"><b>What comes next.</b> You finish Project 7 in Lab 21. Project 5 uses the same table in Lab 22. Want to go deeper at home? Read the <a href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/tree/main/07_Ecommerce_Business_SQL" target="_blank" rel="noopener">full project guide</a> after you have tried yourself, because it shows the results.</div></article><script>
+document.querySelectorAll('a.get').forEach(a=>a.onclick=async e=>{e.preventDefault();const t=a.textContent;a.textContent='Downloading ...';
+try{const r=await fetch(a.dataset.raw);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob()),x=document.createElement('a');x.href=u;x.download=a.dataset.name;x.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);a.textContent='Saved. Download again'}
+catch(_){a.textContent=t;window.open(a.href,'_blank')}});
+</script></body></html>

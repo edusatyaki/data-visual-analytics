@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Lab 14: Has kabaddi changed, or did we get lucky?</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a class="alt btn" href="../labs.html">All 13 projects</a><a href="../labs/pdf/Lab_14.pdf" download>Download PDF</a></div><article class="page notes lab"><p class="kicker">Lab 14 · after Lecture 14 · 30 minutes</p><h1>Has kabaddi changed, or did we get lucky?</h1><p class="sub">A Pro Kabaddi team is planning its auction. The coach says the game has more points than before, and that raiders win matches. You have ten seasons of results. Test both claims.</p><div class="lf"><div><span>Project 11 of 13</span><b>Pro Kabaddi League</b></div><div><span>Part 1 of 1</span><b class="ln"><a href="../index.html#h14-lab" target="_top" class=on>Lab 14</a></b></div><div><span>Tool</span><b>Python (pandas, scipy)</b></div><div><span>Finished after this lab</span><b>7 of 13 projects</b></div></div><div class="two"><section><h2>What you will achieve</h2><ul><li>Fix team names before counting teams</li><li>Choose the right test and state the null first</li><li>Report the size of a difference beside the p-value</li></ul></section><section><h2>What you hand in</h2><ul><li>Lab14_Kabaddi.ipynb with a table of two tests and your advice to the coach</li></ul></section></div><h2>Get the data</h2><p>The code in step 1 reads the file from the web. Download it only if your notebook has no internet.</p><table class="get"><tbody><tr><td><code>pkl_matches_s1_s10.csv</code><small>1,064 matches, seasons 1 to 10</small><small class="fold">11_Pro_Kabaddi_League</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/11_Pro_Kabaddi_League/data/pkl_matches_s1_s10.csv" data-name="pkl_matches_s1_s10.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/11_Pro_Kabaddi_League/data/pkl_matches_s1_s10.csv" target="_blank" rel="noopener">Download</a></td></tr><tr><td><code>PKL_AggregatedTeamStats.csv</code><small>One row for each team and season, with raid and tackle figures</small><small class="fold">11_Pro_Kabaddi_League</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/11_Pro_Kabaddi_League/data/PKL_AggregatedTeamStats.csv" data-name="PKL_AggregatedTeamStats.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/11_Pro_Kabaddi_League/data/PKL_AggregatedTeamStats.csv" target="_blank" rel="noopener">Download</a></td></tr></tbody></table><h2>Your 30 minutes</h2><div class="plan"><div style=flex:5><b>5 min</b>Load and count the teams</div><div style=flex:8><b>8 min</b>Test 1: are there more points now?</div><div style=flex:6><b>6 min</b>Test 2: are ties becoming rare?</div><div style=flex:7><b>7 min</b>Raid or tackle?</div><div style=flex:4><b>4 min</b>Advice for the coach</div></div><section class="stp"><h2><i>1</i>Load and count the teams<b>5 min</b></h2><pre><code>import pandas as pd
+from scipy import stats
+
+REPO = "https://raw.githubusercontent.com/edusatyaki/"
+D = REPO + "DataAnalyticsProjrectIdeas/main/11_Pro_Kabaddi_League/data/"
+m = pd.read_csv(D + "pkl_matches_s1_s10.csv")
+teams = ["team_1", "team_2", "winner"]
+sorted(set(m["team_1"]) | set(m["team_2"]))</code></pre>
+<ol><li>The league has 12 teams. You see 14 names. Which two teams appear twice?</li></ol>
+<pre><code>m[teams] = m[teams].replace({"Dabang Delhi": "Dabang Delhi K.C.",
+                             "U.P. Yoddhas": "U.P. Yoddha"})
+m["total"] = m["score_1"] + m["score_2"]</code></pre></section><section class="stp"><h2><i>2</i>Test 1: are there more points now?<b>8 min</b></h2><ol><li>Write the null hypothesis in one sentence, before you run anything.</li></ol>
+<pre><code>early = m[m["season"] &lt;= 4]["total"]
+late = m[m["season"] &gt;= 5]["total"]
+print(early.mean(), late.mean(), len(early), len(late))
+stats.ttest_ind(early, late, equal_var=False)</code></pre>
+<ol start="2"><li>Is the p-value below 0.05? What does it mean, in plain words?</li><li>How large is the difference in points? Would a viewer notice it?</li><li>Look at <code>m.groupby(&quot;season&quot;)[&quot;total&quot;].mean()</code>. Did the points rise in one step or slowly? Is season 1 normal?</li></ol>
+<blockquote><p>Check: the early average is 61.9 points.</p></blockquote></section><section class="stp"><h2><i>3</i>Test 2: are ties becoming rare?<b>6 min</b></h2><p>Two categories, so another test.</p>
+<pre><code>m["tie"] = m["winner"] == "Tie"
+table = pd.crosstab(m["season"], m["tie"])
+print(table)
+stats.chi2_contingency(table).pvalue</code></pre>
+<ol><li>Write the null hypothesis. Do you reject it?</li><li>"There is no difference" and "we found no evidence of a difference" are not the same. Which one may you write?</li></ol></section><section class="stp"><h2><i>4</i>Raid or tackle?<b>7 min</b></h2><pre><code>a = pd.concat([m[["season", "team_1", "winner"]].rename(columns={"team_1": "team"}),
+               m[["season", "team_2", "winner"]].rename(columns={"team_2": "team"})])
+a["win"] = a["team"] == a["winner"]
+w = a.groupby(["season", "team"])["win"].mean().reset_index()
+
+t = pd.read_csv(D + "PKL_AggregatedTeamStats.csv")
+t = t[t["season"] != "all"].copy()
+t["season"] = t["season"].astype(int)
+t["team"] = t["team_name"].replace({"U.P. Yoddhas": "U.P. Yoddha"})
+both = w.merge(t, on=["season", "team"])
+cols = ["team-successful-raid-percent_value", "team-successful-tackle-percent_value"]
+print(len(both))
+both[cols].corrwith(both["win"])</code></pre>
+<ol><li>Which one goes more closely with winning: successful raids or successful tackles?</li><li>Every row is one team in one season. How many rows are there? Is that many?</li></ol>
+<blockquote><p>Check: the raid figure is 0.29.</p></blockquote></section><section class="stp"><h2><i>5</i>Advice for the coach<b>4 min</b></h2><ol><li>Make a small table: claim, test, p-value, size of the difference, your decision.</li><li>Write three sentences for the auction. Use the word "because" once and the word "but" once.</li></ol></section><div class="nxt"><b>What comes next.</b> Project 11 is complete after this lab. Want to go deeper at home? Read the <a href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/tree/main/11_Pro_Kabaddi_League" target="_blank" rel="noopener">full project guide</a> after you have tried yourself, because it shows the results.</div></article><script>
+document.querySelectorAll('a.get').forEach(a=>a.onclick=async e=>{e.preventDefault();const t=a.textContent;a.textContent='Downloading ...';
+try{const r=await fetch(a.dataset.raw);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob()),x=document.createElement('a');x.href=u;x.download=a.dataset.name;x.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);a.textContent='Saved. Download again'}
+catch(_){a.textContent=t;window.open(a.href,'_blank')}});
+</script></body></html>

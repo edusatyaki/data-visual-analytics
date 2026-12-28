@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Lab 15: A forecast before and after the peak</title><link rel="stylesheet" href="../engine/pages.css"></head><body><div class="tools"><a class="alt btn" href="../labs.html">All 13 projects</a><a href="../labs/pdf/Lab_15.pdf" download>Download PDF</a></div><article class="page notes lab"><p class="kicker">Lab 15 · after Lecture 15 · 30 minutes</p><h1>A forecast before and after the peak</h1><p class="sub">It is April 2021. India's second COVID wave is climbing and a hospital network asks for the number of cases in the next three weeks. Build the daily series, make a forecast, and then find out when such a forecast fails.</p><div class="lf"><div><span>Project 8 of 13</span><b>COVID-19 Analysis</b></div><div><span>Part 1 of 1</span><b class="ln"><a href="../index.html#h15-lab" target="_top" class=on>Lab 15</a></b></div><div><span>Tool</span><b>Python (pandas, statsmodels)</b></div><div><span>Finished after this lab</span><b>8 of 13 projects</b></div></div><div class="two"><section><h2>What you will achieve</h2><ul><li>Turn a wide file of running totals into a daily series</li><li>Beat a simple guess on days the model has not seen</li><li>See what a model cannot know</li></ul></section><section><h2>What you hand in</h2><ul><li>Lab15_Covid.ipynb with one chart, one error table and your warning to the hospitals</li></ul></section></div><h2>Get the data</h2><p>The code in step 1 reads the file from the web. Download it only if your notebook has no internet.</p><table class="get"><tbody><tr><td><code>time_series_covid19_confirmed_global.csv</code><small>One row for each country or province, one column for each day, 2020 to March 2023</small><small class="fold">08_COVID19_Analysis</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/08_COVID19_Analysis/data/time_series_covid19_confirmed_global.csv" data-name="time_series_covid19_confirmed_global.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/08_COVID19_Analysis/data/time_series_covid19_confirmed_global.csv" target="_blank" rel="noopener">Download</a></td></tr><tr><td><code>time_series_covid19_deaths_global.csv</code><small>The same for deaths</small><small class="fold">08_COVID19_Analysis</small></td><td class="l"><a class="btn get" data-raw="https://raw.githubusercontent.com/edusatyaki/DataAnalyticsProjrectIdeas/main/08_COVID19_Analysis/data/time_series_covid19_deaths_global.csv" data-name="time_series_covid19_deaths_global.csv" href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/blob/main/08_COVID19_Analysis/data/time_series_covid19_deaths_global.csv" target="_blank" rel="noopener">Download</a></td></tr></tbody></table><h2>Your 30 minutes</h2><div class="plan"><div style=flex:7><b>7 min</b>From wide to daily</div><div style=flex:7><b>7 min</b>See the waves</div><div style=flex:9><b>9 min</b>Forecast three weeks, then check</div><div style=flex:7><b>7 min</b>Now stop at the top</div></div><section class="stp"><h2><i>1</i>From wide to daily<b>7 min</b></h2><pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+
+REPO = "https://raw.githubusercontent.com/edusatyaki/"
+D = REPO + "DataAnalyticsProjrectIdeas/main/08_COVID19_Analysis/data/"
+
+def load(kind):
+    df = pd.read_csv(D + f"time_series_covid19_{kind}_global.csv")
+    df = df.drop(columns=["Province/State", "Lat", "Long"])
+    df = df.groupby("Country/Region").sum().T
+    df.index = pd.to_datetime(df.index, format="%m/%d/%y")
+    return df
+
+cases, deaths = load("confirmed"), load("deaths")
+cases.shape</code></pre>
+<ol><li><code>.T</code> turns the table on its side. What is one row now?</li><li>The numbers are running totals. Today minus yesterday gives the new cases:</li></ol>
+<pre><code>india = cases["India"].diff().dropna()
+dead = deaths["India"].diff().dropna()</code></pre>
+<blockquote><p>Check: the shape is (1143, 201). The last value of <code>cases[&quot;India&quot;]</code> is 44,690,738.</p></blockquote></section><section class="stp"><h2><i>2</i>See the waves<b>7 min</b></h2><pre><code>smooth = india.rolling(7).mean()
+smooth.plot(figsize=(10, 4), title="India: new cases, average of 7 days")
+plt.show()
+print(smooth.idxmax(), smooth.max())
+print(smooth["2022"].idxmax(), smooth["2022"].max())</code></pre>
+<ol><li>Why do we take the average of 7 days and not of 5?</li><li>Repeat the last two lines for <code>dead</code>. Two waves had almost the same height in cases. Was it the same for deaths?</li></ol>
+<blockquote><p>Check: the highest point is 8 May 2021, about 391,000 cases a day.</p></blockquote></section><section class="stp"><h2><i>3</i>Forecast three weeks, then check<b>9 min</b></h2><p>We stop the data on a chosen day, forecast 21 days, and compare with what really happened. The simple guess is "the last week repeats".</p>
+<pre><code>from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+def test(stop, days=21):
+    train = india[:stop].iloc[-120:].asfreq("D")
+    real = india[stop:].iloc[1:days + 1]
+    m = SARIMAX(train, order=(1, 1, 1), seasonal_order=(0, 1, 1, 7)).fit(disp=False)
+    model = m.forecast(days).values
+    lazy = list(train[-7:]) * (days // 7)
+    print(stop, "model misses by", round(abs(real.values - model).mean()),
+          "| simple guess misses by", round(abs(real.values - lazy).mean()))
+
+test("2021-04-15")</code></pre>
+<ol><li>Fitting may print warnings. You can go on.</li><li>Why is the last number in <code>seasonal_order</code> 7 and not 12?</li><li>Which one is better, and by how much?</li></ol>
+<blockquote><p>Check: on 15 April the model misses by about 36,000 cases a day.</p></blockquote></section><section class="stp"><h2><i>4</i>Now stop at the top<b>7 min</b></h2><pre><code>test("2021-05-08")</code></pre>
+<ol><li>Who wins now? Look at your chart: what happened after 8 May?</li><li>Explain to a hospital manager, without statistics, why the same model was good in April and poor in May.</li><li>Write your warning in three lines: the forecast, how far it can be wrong, and what you would watch every day.</li></ol></section><div class="nxt"><b>What comes next.</b> Project 8 is complete after this lab. Want to go deeper at home? Read the <a href="https://github.com/edusatyaki/DataAnalyticsProjrectIdeas/tree/main/08_COVID19_Analysis" target="_blank" rel="noopener">full project guide</a> after you have tried yourself, because it shows the results.</div></article><script>
+document.querySelectorAll('a.get').forEach(a=>a.onclick=async e=>{e.preventDefault();const t=a.textContent;a.textContent='Downloading ...';
+try{const r=await fetch(a.dataset.raw);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob()),x=document.createElement('a');x.href=u;x.download=a.dataset.name;x.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);a.textContent='Saved. Download again'}
+catch(_){a.textContent=t;window.open(a.href,'_blank')}});
+</script></body></html>
